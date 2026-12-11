@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBFUSCATOR - ARULL STUDIO</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/acorn/8.14.0/acorn.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-surface: #0d1526;
+      --bg-surface-alt: #131e36;
+      --bg-editor: #060911;
+      --border: #1e2d4a;
+      --border-active: #38bdf8;
+      --text-main: #e6edf7;
+      --text-muted: #8fa1bf;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #67e8f9;
+      background-color: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand-desc {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 3px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn, .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active, .upload-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:hover, .upload-btn:hover {
+      border-color: var(--border-active);
+      background-color: #192847;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-deobf {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-deobf:hover {
+      filter: brightness(1.07);
+    }
+
+    .upload-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+    }
+
+    .upload-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 48px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .engine-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .option-item:hover {
+      border-color: var(--border-active);
+    }
+
+    .option-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .option-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .editors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .editors-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editor-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .editor-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    textarea.code-area {
+      width: 100%;
+      min-height: 380px;
+      resize: vertical;
+      background-color: var(--bg-editor);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      outline: none;
+      tab-size: 2;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea.code-area:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .status-ok .dot { background-color: var(--ok); }
+    .status-warn .dot { background-color: var(--warn); }
+    .status-err .dot { background-color: var(--err); }
+
+    .log-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="card top-header">
+      <div>
+        <div class="brand-title">
+          <span>OBFUSCATOR - ARULL STUDIO</span>
+          <span class="brand-tag">AST + SANDBOX ENGINE v3.0</span>
+        </div>
+        <p class="brand-desc">JavaScript Obfuscator &amp; Universal Deobfuscator (Webcrack AST + Acorn Full-File Array Resolver + Multi-Layer Sandbox)</p>
+      </div>
+      <div class="action-group">
+        <label class="upload-btn" title="Upload file .js atau .txt">
+          <span>Upload File</span>
+          <input type="file" id="fileInput" accept=".js,.txt,.mjs,.cjs,.html" />
+        </label>
+        <button type="button" class="btn" id="btnSample">Contoh Script</button>
+        <button type="button" class="btn btn-primary" id="btnObfuscate">Obfuscate</button>
+        <button type="button" class="btn btn-deobf" id="btnDeobfuscate">Universal Deobfuscate</button>
+      </div>
+    </div>
+
+    <!-- OPTIONS -->
+    <div class="card">
+      <div class="section-title">
+        <span>Konfigurasi Obfuscator &amp; Universal Deobfuscator</span>
+        <span class="engine-pill" id="astBadge">AST Engine: Siap (Webcrack + Acorn)</span>
+      </div>
+      <div class="options-grid">
+        <label class="option-item">
+          <input type="checkbox" id="optStringArray" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: String Array &amp; Shift</span>
+            <span class="option-sub">Pindahkan string ke array terenkripsi</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optHexEncode" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: Hex / Unicode Escape</span>
+            <span class="option-sub">Encode karakter ke \xXX &amp; \uXXXX</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optRenameVars" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: Mangle Nama Variabel</span>
+            <span class="option-sub">Ubah variabel lokal ke format _0x...</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optBase64Wrap" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: Base64 Eval Wrapper</span>
+            <span class="option-sub">Bungkus output dengan eval(atob(...))</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optWebcrackAst" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: Webcrack AST Engine</span>
+            <span class="option-sub">Bongkar Control Flow, Proxy &amp; Obfuscator.io</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optSandbox" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: Multi-Layer Sandbox</span>
+            <span class="option-sub">Unpack 10 lapis eval, Packer &amp; JSFuck</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optResolveArrays" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: Full-File Array Resolver</span>
+            <span class="option-sub">Ekstrak array/dekoder dari seluruh file (Acorn)</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optConstantFold" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: Constant &amp; Static Fold</span>
+            <span class="option-sub">Gabungkan string, hex, boolean &amp; atob()</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- EDITORS -->
+    <div class="editors-grid">
+      <div class="card editor-box">
+        <div class="editor-header">
+          <span class="section-title" style="margin-bottom:0;">Input Script (Asli / Obfuscated)</span>
+          <div class="action-group">
+            <span class="editor-meta" id="inputStats">0 karakter</span>
+            <button type="button" class="btn" id="btnClear" style="min-height:32px;padding:4px 10px;font-size:0.78rem;">Bersihkan</button>
+          </div>
+        </div>
+        <textarea id="inputCode" class="code-area" spellcheck="false" placeholder="Tempel kode JavaScript di sini (mendukung hasil Obfuscator.io, Packer, JSFuck, Webpack, atau file besar hingga ratusan KB)..."></textarea>
+      </div>
+
+      <div class="card editor-box">
+        <div class="editor-header">
+          <span class="section-title" style="margin-bottom:0;">Output Hasil</span>
+          <div class="action-group">
+            <span class="editor-meta" id="outputStats">0 karakter</span>
+            <button type="button" class="btn" id="btnSwap" style="min-height:32px;padding:4px 10px;font-size:0.78rem;" title="Pindahkan hasil ke Input untuk dibongkar ulang">Ke Input</button>
+            <button type="button" class="btn" id="btnCopy" style="min-height:32px;padding:4px 10px;font-size:0.78rem;">Salin</button>
+            <button type="button" class="btn" id="btnDownload" style="min-height:32px;padding:4px 10px;font-size:0.78rem;">Download .js</button>
+          </div>
+        </div>
+        <textarea id="outputCode" class="code-area" spellcheck="false" readonly placeholder="Hasil obfuscate atau deobfuscate akan muncul di sini..."></textarea>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar status-ok" id="statusBar">
+      <div class="status-badge">
+        <span class="dot"></span>
+        <span id="statusText">Siap digunakan. Tempel script atau upload file untuk memulai.</span>
+      </div>
+      <div class="log-chips" id="logChips"></div>
+    </div>
+
+    <div class="footer-note">
+      ARULL STUDIO &bull; Hybrid AST (Webcrack + Acorn) &amp; Isolated Sandbox Engine
+    </div>
+  </div>
+
+  <script>
+    const inputEl = document.getElementById('inputCode');
+    const outputEl = document.getElementById('outputCode');
+    const inputStatsEl = document.getElementById('inputStats');
+    const outputStatsEl = document.getElementById('outputStats');
+    const statusBarEl = document.getElementById('statusBar');
+    const statusTextEl = document.getElementById('statusText');
+    const logChipsEl = document.getElementById('logChips');
+    const astBadgeEl = document.getElementById('astBadge');
+
+    let cachedWebcrackFn = null;
+    let webcrackLoadFailed = false;
+
+    function updateStats() {
+      inputStatsEl.textContent = `${inputEl.value.length.toLocaleString('id-ID')} karakter`;
+      outputStatsEl.textContent = `${outputEl.value.length.toLocaleString('id-ID')} karakter`;
+    }
+
+    function setStatus(type, message, chips = []) {
+      statusBarEl.className = `status-bar status-${type}`;
+      statusTextEl.textContent = message;
+      logChipsEl.innerHTML = '';
+      chips.forEach((label) => {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = label;
+        logChipsEl.appendChild(span);
+      });
+    }
+
+    inputEl.addEventListener('input', updateStats);
+
+    // Upload File Handler
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        inputEl.value = ev.target.result || '';
+        updateStats();
+        setStatus('ok', `File "${file.name}" berhasil dimuat (${file.size.toLocaleString('id-ID')} bytes).`);
+      };
+      reader.onerror = () => setStatus('err', 'Gagal membaca file.');
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Sample Script (Simulasi Obfuscator.io dengan Array di bagian BAWAH + Control Flow + Wrapper)
+    document.getElementById('btnSample').addEventListener('click', () => {
+      inputEl.value = `(function(_0x3a11, _0x5b22) {
+  const _0x1f8e = _0x4d20, _0x2c9a = _0x3a11();
+  while (!![]) {
+    try {
+      const _0x4811 = parseInt(_0x1f8e(0x100)) / 1 + parseInt(_0x1f8e(0x101)) / 2;
+      if (_0x4811 === _0x5b22) break;
+      else _0x2c9a.push(_0x2c9a.shift());
+    } catch (_0xe) {
+      _0x2c9a.push(_0x2c9a.shift());
+    }
+  }
+}(_0x9e12, 0x2a4f5));
+
+function _0x4d20(_0x21a, _0x33b) {
+  const _0x55c = _0x9e12();
+  return _0x4d20 = function(_0x11d, _0x22e) {
+    _0x11d = _0x11d - 0x100;
+    return _0x55c[_0x11d];
+  }, _0x4d20(_0x21a, _0x33b);
+}
+
+function jalankanAplikasi(_0xuser) {
+  const _0xdec = _0x4d20;
+  const _0xflow = "2|0|1".split("|");
+  let _0xidx = 0;
+  while (!![]) {
+    switch (_0xflow[_0xidx++]) {
+      case "0":
+        console[_0xdec(0x103)](_0xmsg);
+        continue;
+      case "1":
+        return _0xmsg + " -> " + atob("QVJVTExfU1RVRElPX1BSTw==");
+      case "2":
+        const _0xmsg = _0xdec(0x102) + _0xuser + "\\x21";
+        continue;
+    }
+    break;
+  }
+}
+
+// String Array sengaja ditaruh di paling bawah file
+function _0x9e12() {
+  const _0xarr = [
+    "Halo ",
+    "log",
+    "100000aBcDeF",
+    "146786xYzQwE"
+  ];
+  _0x9e12 = function() { return _0xarr; };
+  return _0x9e12();
+}
+
+jalankanAplikasi("Developer");`;
+      updateStats();
+      setStatus('ok', 'Contoh script Obfuscator.io (Array Rotation di bawah file + Control Flow Flattening) dimuat.');
+    });
+
+    // Clear, Swap, Copy, Download
+    document.getElementById('btnClear').addEventListener('click', () => {
+      inputEl.value = '';
+      outputEl.value = '';
+      updateStats();
+      setStatus('ok', 'Editor dibersihkan.');
+    });
+
+    document.getElementById('btnSwap').addEventListener('click', () => {
+      if (!outputEl.value.trim()) return;
+      inputEl.value = outputEl.value;
+      outputEl.value = '';
+      updateStats();
+      setStatus('ok', 'Output dipindahkan ke Input.');
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outputEl.value) return;
+      try {
+        await navigator.clipboard.writeText(outputEl.value);
+        setStatus('ok', 'Hasil berhasil disalin ke clipboard!');
+      } catch {
+        outputEl.select();
+        document.execCommand('copy');
+        setStatus('ok', 'Hasil berhasil disalin!');
+      }
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      if (!outputEl.value) {
+        setStatus('warn', 'Belum ada hasil untuk diunduh.');
+        return;
+      }
+      const blob = new Blob([outputEl.value], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'arull-studio-result.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus('ok', 'File arull-studio-result.js berhasil diunduh.');
+    });
+
+    // =========================================================================
+    // BAGIAN 1: OBFUSCATOR ENGINE
+    // =========================================================================
+    function toHexEscape(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code < 256) {
+          out += '\\x' + code.toString(16).padStart(2, '0');
+        } else {
+          out += '\\u' + code.toString(16).padStart(4, '0');
+        }
+      }
+      return out;
+    }
+
+    function obfuscateJS(source) {
+      let code = source;
+      const chips = [];
+      const useArray = document.getElementById('optStringArray').checked;
+      const useHex = document.getElementById('optHexEncode').checked;
+      const useRename = document.getElementById('optRenameVars').checked;
+      const useBase64 = document.getElementById('optBase64Wrap').checked;
+
+      if (useRename) {
+        const reserved = new Set([
+          'window', 'document', 'console', 'Math', 'JSON', 'Date', 'Array', 'Object',
+          'String', 'Number', 'Boolean', 'RegExp', 'Promise', 'Error', 'Map', 'Set',
+          'fetch', 'atob', 'btoa', 'eval', 'Function', 'setTimeout', 'setInterval',
+          'clearTimeout', 'clearInterval', 'parseInt', 'parseFloat', 'isNaN',
+          'undefined', 'null', 'true', 'false', 'this', 'arguments', 'return', 'export', 'default'
+        ]);
+        const declRegex = /\b(?:var|let|const|function)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)/g;
+        const map = new Map();
+        let idx = 0x1a0;
+        let m;
+        while ((m = declRegex.exec(code)) !== null) {
+          const name = m[1];
+          if (!reserved.has(name) && !map.has(name)) {
+            map.set(name, '_0x' + (idx++).toString(16));
+          }
+        }
+        map.forEach((obfName, origName) => {
+          const safeReplace = new RegExp(`(?<!\\.)\\b${origName}\\b(?!\\s*:)`, 'g');
+          code = code.replace(safeReplace, obfName);
+        });
+        if (map.size > 0) chips.push(`Mangled ${map.size} vars`);
+      }
+
+      const stringRegex = /(["'])(?:(?=(\\?))\2.)*?\1/g;
+      if (useArray) {
+        const pool = [];
+        const arrName = '_0x' + Math.floor(0x1000 + Math.random() * 0x8fff).toString(16);
+        const fnName = '_0x' + Math.floor(0x1000 + Math.random() * 0x8fff).toString(16);
+        const shift = Math.floor(Math.random() * 45) + 11;
+
+        code = code.replace(stringRegex, (match) => {
+          try {
+            const raw = Function(`return (${match})`)();
+            if (typeof raw !== 'string' || raw.length === 0) return match;
+            const encoded = useHex ? `"${toHexEscape(raw)}"` : JSON.stringify(raw);
+            let index = pool.indexOf(encoded);
+            if (index === -1) {
+              index = pool.length;
+              pool.push(encoded);
+            }
+            return `${fnName}(0x${(index + shift).toString(16)})`;
+          } catch {
+            return match;
+          }
+        });
+
+        if (pool.length > 0) {
+          const header = `const ${arrName}=[${pool.join(',')}];function ${fnName}(_0xi){return ${arrName}[_0xi-0x${shift.toString(16)}];}`;
+          code = header + '\n' + code;
+          chips.push(`String Array (${pool.length})`);
+        }
+      } else if (useHex) {
+        code = code.replace(stringRegex, (match) => {
+          try {
+            const raw = Function(`return (${match})`)();
+            return typeof raw === 'string' ? `"${toHexEscape(raw)}"` : match;
+          } catch {
+            return match;
+          }
+        });
+        chips.push('Hex/Unicode Strings');
+      }
+
+      if (useBase64) {
+        const utf8Bytes = new TextEncoder().encode(code);
+        let binStr = '';
+        utf8Bytes.forEach((b) => { binStr += String.fromCharCode(b); });
+        const b64 = btoa(binStr);
+        code = `(function(_0x1,_0x2){const _0x3=decodeURIComponent(escape(atob(_0x1)));return _0x2(_0x3);})("${b64}",eval);`;
+        chips.push('Base64 Eval Layer');
+      }
+
+      return { code, chips };
+    }
+
+    document.getElementById('btnObfuscate').addEventListener('click', () => {
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        setStatus('warn', 'Masukkan kode JavaScript terlebih dahulu.');
+        return;
+      }
+      try {
+        const res = obfuscateJS(raw);
+        outputEl.value = res.code;
+        updateStats();
+        setStatus('ok', 'Obfuscate selesai!', res.chips);
+      } catch (err) {
+        setStatus('err', 'Error saat obfuscate: ' + err.message);
+      }
+    });
+
+    // =========================================================================
+    // BAGIAN 2: UNIVERSAL DEOBFUSCATOR ENGINE v3.0
+    // (Webcrack AST + Acorn Full-File AST Extractor + Multi-Layer Sandbox)
+    // =========================================================================
+
+    // Engine 1: Dynamic Webcrack AST Loader (Membongkar Obfuscator.io, Control Flow, Proxy, Webpack)
+    async function loadWebcrack() {
+      if (cachedWebcrackFn) return cachedWebcrackFn;
+      if (webcrackLoadFailed) return null;
+      try {
+        astBadgeEl.textContent = 'AST Engine: Memuat Webcrack...';
+        const mod = await Promise.race([
+          import('https://cdn.jsdelivr.net/npm/webcrack/+esm'),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout CDN Webcrack')), 7000))
+        ]);
+        const fn = mod.webcrack || (mod.default && mod.default.webcrack) || mod.default;
+        if (typeof fn === 'function') {
+          cachedWebcrackFn = fn;
+          astBadgeEl.textContent = 'AST Engine: Webcrack + Acorn Aktif';
+          return fn;
+        }
+      } catch (err) {
+        webcrackLoadFailed = true;
+        astBadgeEl.textContent = 'AST Engine: Acorn Fallback Mode';
+        console.warn('Webcrack ESM tidak tersedia, beralih ke Acorn + Sandbox AST:', err);
+      }
+      return null;
+    }
+
+    async function runWebcrackAST(code) {
+      const webcrackFn = await loadWebcrack();
+      if (!webcrackFn) return null;
+      try {
+        const result = await webcrackFn(code, {
+          unpack: true,
+          unminify: true,
+          deobfuscate: true,
+          mangle: false
+        });
+        if (result && typeof result.code === 'string' && result.code.trim().length > 0) {
+          return result.code;
+        }
+      } catch (err) {
+        console.warn('Webcrack AST pass dilewati:', err);
+      }
+      return null;
+    }
+
+    // Engine 2A: Multi-Layer Isolated Sandbox Unpacker (hingga 10 lapis eval / Function / Packer / JSFuck)
+    function sandboxUnpackLayer(code, timeoutMs = 1800) {
+      return new Promise((resolve) => {
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('sandbox', 'allow-scripts');
+        iframe.style.display = 'none';
+
+        let done = false;
+        const finish = (val) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          window.removeEventListener('message', onMessage);
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+          resolve(val);
+        };
+
+        const onMessage = (event) => {
+          if (event.source !== iframe.contentWindow) return;
+          if (event.data && event.data.type === 'ARULL_UNPACKED') {
+            finish(event.data.payload);
+          }
+        };
+
+        window.addEventListener('message', onMessage);
+        const timer = setTimeout(() => finish(null), timeoutMs);
+
+        const safeCode = code.replace(/<\/script>/gi, '<\\/script>');
+        iframe.srcdoc = `<!DOCTYPE html><html><head><script>
+          (function(){
+            let sent = false;
+            const report = (val) => {
+              if (!sent && typeof val === 'string' && val.trim().length > 0) {
+                sent = true;
+                window.parent.postMessage({ type: 'ARULL_UNPACKED', payload: val }, '*');
+              }
+            };
+
+            window.fetch = () => Promise.reject('blocked');
+            window.XMLHttpRequest = function(){ throw new Error('blocked'); };
+            window.WebSocket = function(){ throw new Error('blocked'); };
+            window.alert = window.confirm = window.prompt = window.open = () => {};
+
+            window.eval = function(str) {
+              report(str);
+              return str;
+            };
+
+            const OrigFn = window.Function;
+            window.Function = function(...args) {
+              const body = args[args.length - 1] || '';
+              const params = args.slice(0, -1).join(', ');
+              report(params ? 'function(' + params + ') {\\n' + body + '\\n}' : String(body));
+              return function(){};
+            };
+            window.Function.prototype = OrigFn.prototype;
+
+            document.write = document.writeln = function(...args) {
+              report(args.join(''));
+            };
+
+            const origST = window.setTimeout;
+            window.setTimeout = function(fn, ...rest) {
+              if (typeof fn === 'string') { report(fn); return 0; }
+              return origST.call(this, fn, ...rest);
+            };
+            const origSI = window.setInterval;
+            window.setInterval = function(fn, ...rest) {
+              if (typeof fn === 'string') { report(fn); return 0; }
+              return origSI.call(this, fn, ...rest);
+            };
+          })();
+        <\/script></head><body><script>
+          try {
+            ${safeCode}
+          } catch (e) {}
+        <\/script></body></html>`;
+
+        document.body.appendChild(iframe);
+      });
+    }
+
+    // Engine 2B: Full-File Acorn AST Setup Extractor
+    // Mengekstrak SEMUA deklarasi fungsi, array string, variabel helper, dan IIFE rotator dari SELURUH file
+    // (Mengatasi limitasi 120 baris / 25KB dan array yang ditaruh di bagian bawah file besar)
+    function extractFullFileDecoderSetup(code) {
+      if (typeof acorn === 'undefined') {
+        return code;
+      }
+
+      try {
+        const ast = acorn.parse(code, {
+          ecmaVersion: 'latest',
+          allowReturnOutsideFunction: true,
+          allowImportExportEverywhere: true,
+          allowHashBang: true
+        });
+
+        const setupChunks = [];
+
+        for (const node of ast.body) {
+          // 1. Semua FunctionDeclaration di mana pun posisinya (atas, tengah, atau paling bawah file)
+          if (node.type === 'FunctionDeclaration') {
+            setupChunks.push(code.slice(node.start, node.end));
+            continue;
+          }
+
+          // 2. Deklarasi variabel array string, fungsi dekoder/wrapper, atau objek proxy kecil
+          if (node.type === 'VariableDeclaration') {
+            let includeDecl = false;
+            for (const decl of node.declarations) {
+              if (!decl.init) continue;
+              const initType = decl.init.type;
+              if (
+                initType === 'ArrayExpression' ||
+                initType === 'FunctionExpression' ||
+                initType === 'ArrowFunctionExpression' ||
+                (initType === 'ObjectExpression' && (node.end - node.start) < 40000) ||
+                initType === 'Identifier'
+              ) {
+                includeDecl = true;
+                break;
+              }
+            }
+            if (includeDecl) {
+              setupChunks.push(code.slice(node.start, node.end));
+            }
+            continue;
+          }
+
+          // 3. IIFE Rotator / Shifter array string (misal: (function(_0x1, _0x2){ ... })(_0xarr, 0x123))
+          if (node.type === 'ExpressionStatement') {
+            const expr = node.expression;
+            const isIIFE =
+              (expr.type === 'CallExpression' &&
+                (expr.callee.type === 'FunctionExpression' ||
+                  expr.callee.type === 'ArrowFunctionExpression' ||
+                  (expr.callee.type === 'SequenceExpression'))) ||
+              (expr.type === 'UnaryExpression' &&
+                expr.argument &&
+                expr.argument.type === 'CallExpression');
+
+            if (isIIFE && (node.end - node.start) < 60000) {
+              setupChunks.push(code.slice(node.start, node.end));
+            }
+          }
+        }
+
+        if (setupChunks.length > 0) {
+          return setupChunks.join('\n');
+        }
+      } catch (err) {
+        console.warn('Acorn parse fallback ke full source:', err);
+      }
+
+      return code;
+    }
+
+    // Engine 2C: Multi-Pass Unlimited String-Array & Wrapper Resolver
+    function resolveExternalStringDecoders(code, timeoutMs = 2400) {
+      return new Promise((resolve) => {
+        // Tangkap panggilan fungsi dekoder maupun wrapper bertingkat:
+        // contoh: _0x4a2b(0x12), _0x4a2b('0x12', 'xY9z'), _0x4a2b(-0x15, 'ab'), a(12, 'k')
+        const callPattern = /\b([a-zA-Z_$][\w$]{0,24})\(\s*([+-]?(?:0x[0-9a-fA-F]+|\d+))(?:\s*,\s*(['"`])(?:\\.|(?!\3).)*\3)?\s*\)/g;
+        const matches = [...code.matchAll(callPattern)];
+        if (matches.length < 2) {
+          resolve({ code, count: 0 });
+          return;
+        }
+
+        // Hitung frekuensi nama fungsi dekoder/wrapper
+        const freq = {};
+        matches.forEach((m) => {
+          freq[m[1]] = (freq[m[1]] || 0) + 1;
+        });
+
+        const candidateDecoders = new Set(
+          Object.entries(freq)
+            .filter(([name, count]) => count >= 2 || name.startsWith('_0x'))
+            .map(([name]) => name)
+        );
+
+        if (candidateDecoders.size === 0) {
+          resolve({ code, count: 0 });
+          return;
+        }
+
+        // Kumpulkan SEMUA ekspresi unik tanpa batasan 600 panggilan
+        const uniqueCalls = [...new Set(
+          matches
+            .filter((m) => candidateDecoders.has(m[1]))
+            .map((m) => m[0])
+        )];
+
+        if (uniqueCalls.length === 0) {
+          resolve({ code, count: 0 });
+          return;
+        }
+
+        // Ekstrak seluruh setup dekoder & array dari seluruh file (atas/tengah/bawah) via Acorn AST
+        const setupCode = extractFullFileDecoderSetup(code);
+
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('sandbox', 'allow-scripts');
+        iframe.style.display = 'none';
+
+        let done = false;
+        const finish = (res) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          window.removeEventListener('message', onMsg);
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+          resolve(res);
+        };
+
+        const onMsg = (ev) => {
+          if (ev.source !== iframe.contentWindow) return;
+          if (ev.data && ev.data.type === 'ARULL_DECODED_MAP') {
+            const map = ev.data.map || {};
+            let replacedCount = 0;
+            let updated = code;
+
+            // Urutkan dari ekspresi terpanjang agar tidak bentrok substring
+            const entries = Object.entries(map).sort((a, b) => b[0].length - a[0].length);
+            for (const [expr, val] of entries) {
+              if (typeof val === 'string') {
+                const next = updated.split(expr).join(JSON.stringify(val));
+                if (next !== updated) {
+                  updated = next;
+                  replacedCount++;
+                }
+              }
+            }
+            finish({ code: updated, count: replacedCount });
+          }
+        };
+
+        window.addEventListener('message', onMsg);
+        const timer = setTimeout(() => finish({ code, count: 0 }), timeoutMs);
+
+        const safeSetup = setupCode.replace(/<\/script>/gi, '<\\/script>');
+        iframe.srcdoc = `<!DOCTYPE html><html><head><script>
+          window.fetch = () => Promise.reject('blocked');
+          window.XMLHttpRequest = function(){ throw new Error('blocked'); };
+          window.WebSocket = function(){ throw new Error('blocked'); };
+          window.alert = window.confirm = window.prompt = window.open = () => {};
+        <\/script></head><body><script>
+          try {
+            ${safeSetup}
+          } catch (e) {}
+          const calls = ${JSON.stringify(uniqueCalls)};
+          const map = {};
+          for (let i = 0; i < calls.length; i++) {
+            const expr = calls[i];
+            try {
+              const v = eval(expr);
+              if (typeof v === 'string') {
+                map[expr] = v;
+              }
+            } catch (e) {}
+          }
+          window.parent.postMessage({ type: 'ARULL_DECODED_MAP', map }, '*');
+        <\/script></body></html>`;
+
+        document.body.appendChild(iframe);
+      });
+    }
+
+    // Engine 3: Static Decoder + Constant Folding (Hex, Unicode, CharCode, Base64, Boolean, String Concat)
+    function staticDecodeAndFold(code) {
+      let result = code;
+
+      // 1. Unicode \u{XXXXX} & \uXXXX
+      result = result.replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, hex) => {
+        try { return String.fromCodePoint(parseInt(hex, 16)); } catch { return _; }
+      });
+      result = result.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) =>
+        String.fromCharCode(parseInt(hex, 16))
+      );
+
+      // 2. Hex escape \xXX
+      result = result.replace(/\\x([0-9a-fA-F]{2})/g, (_, hex) =>
+        String.fromCharCode(parseInt(hex, 16))
+      );
+
+      // 3. String.fromCharCode(...) & String.fromCodePoint(...)
+      result = result.replace(/String\.(?:fromCharCode|fromCodePoint)\(([\d\s,xXa-fA-F]+)\)/g, (match, args) => {
+        try {
+          const nums = args.split(',').map((n) => Number(n.trim()));
+          if (nums.some(isNaN)) return match;
+          return JSON.stringify(String.fromCodePoint(...nums));
+        } catch {
+          return match;
+        }
+      });
+
+      // 4. Static atob("...") & decodeURIComponent("...") & unescape("...")
+      result = result.replace(/\batob\(\s*(['"`])([A-Za-z0-9+/=]+)\1\s*\)/g, (match, _, b64) => {
+        try { return JSON.stringify(atob(b64)); } catch { return match; }
+      });
+      result = result.replace(/\b(?:decodeURIComponent|unescape)\(\s*(['"`])([^'"`]+)\1\s*\)/g, (match, _, enc) => {
+        try { return JSON.stringify(decodeURIComponent(enc)); } catch { return match; }
+      });
+
+      // 5. Boolean & undefined obfuscation (![] -> false, !![] -> true, void 0 -> undefined)
+      result = result
+        .replace(/!!\[\]/g, 'true')
+        .replace(/!\[\]/g, 'false')
+        .replace(/\bvoid\s+0\b/g, 'undefined');
+
+      // 6. Hex integer literals (0x1a -> 26)
+      result = result.replace(/\b0x([0-9a-fA-F]+)\b/g, (_, hex) => {
+        const num = parseInt(hex, 16);
+        return Number.isSafeInteger(num) ? String(num) : '0x' + hex;
+      });
+
+      // 7. Fold concatenated strings: "a" + "b" -> "ab"
+      let prev;
+      let guard = 0;
+      do {
+        prev = result;
+        result = result.replace(/"([^"\\]*)"\s*\+\s*"([^"\\]*)"/g, (_, a, b) =>
+          JSON.stringify(a + b)
+        );
+        result = result.replace(/'([^'\\]*)'\s*\+\s*'([^'\\]*)'/g, (_, a, b) =>
+          JSON.stringify(a + b)
+        );
+        guard++;
+      } while (result !== prev && guard < 25);
+
+      // 8. Bracket property to dot notation: obj["console"] -> obj.console
+      result = result.replace(/\[(['"])([a-zA-Z_$][a-zA-Z0-9_$]*)\1\]/g, '.$2');
+
+      return result;
+    }
+
+    // Fallback Formatter jika CDN js-beautify offline
+    function fallbackBeautify(code) {
+      let indent = 0;
+      let out = '';
+      let inStr = null;
+      for (let i = 0; i < code.length; i++) {
+        const ch = code[i];
+        const prev = code[i - 1];
+        if (inStr) {
+          out += ch;
+          if (ch === inStr && prev !== '\\') inStr = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+          inStr = ch;
+          out += ch;
+        } else if (ch === '{') {
+          indent++;
+          out += ' {\n' + '  '.repeat(indent);
+        } else if (ch === '}') {
+          indent = Math.max(0, indent - 1);
+          out += '\n' + '  '.repeat(indent) + '}\n' + '  '.repeat(indent);
+        } else if (ch === ';') {
+          out += ';\n' + '  '.repeat(indent);
+        } else {
+          out += ch;
+        }
+      }
+      return out.replace(/\n\s*\n+/g, '\n').trim();
+    }
+
+    // =========================================================================
+    // ORCHESTRATOR UTAMA UNIVERSAL DEOBFUSCATOR
+    // =========================================================================
+    document.getElementById('btnDeobfuscate').addEventListener('click', async () => {
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        setStatus('warn', 'Masukkan script obfuscated terlebih dahulu.');
+        return;
+      }
+
+      const btn = document.getElementById('btnDeobfuscate');
+      btn.disabled = true;
+      setStatus('warn', 'Menjalankan AST & Sandbox Engine untuk membongkar script...');
+
+      const chips = [];
+      let current = raw;
+      const useWebcrack = document.getElementById('optWebcrackAst').checked;
+      const useSandbox = document.getElementById('optSandbox').checked;
+      const useResolveArrays = document.getElementById('optResolveArrays').checked;
+      const useConstantFold = document.getElementById('optConstantFold').checked;
+
+      try {
+        // Tahap 1: Multi-Layer Sandbox Unpacking (hingga 10 lapis eval / Function / Packer / JSFuck)
+        if (useSandbox) {
+          let layersUnpacked = 0;
+          for (let i = 0; i < 10; i++) {
+            const unpacked = await sandboxUnpackLayer(current);
+            if (unpacked && unpacked.trim() && unpacked.trim() !== current.trim()) {
+              current = unpacked.trim();
+              layersUnpacked++;
+            } else {
+              break;
+            }
+          }
+          if (layersUnpacked > 0) {
+            chips.push(`Unpacked ${layersUnpacked} Layer`);
+          }
+        }
+
+        // Tahap 2: Webcrack AST Deobfuscator (Control Flow Flattening, Proxy Functions, Webpack, Obfuscator.io)
+        let webcrackSuccess = false;
+        if (useWebcrack) {
+          setStatus('warn', 'Menjalankan analisis pohon sintaks AST (Webcrack)...', chips);
+          const astResult = await runWebcrackAST(current);
+          if (astResult && astResult.trim() && astResult.trim() !== current.trim()) {
+            current = astResult.trim();
+            webcrackSuccess = true;
+            chips.push('Webcrack AST Deobfuscated');
+          }
+        }
+
+        // Tahap 3: Static Escape Decode awal sebelum resolver array
+        if (useConstantFold) {
+          const afterStatic1 = staticDecodeAndFold(current);
+          if (afterStatic1 !== current) {
+            current = afterStatic1;
+            chips.push('Escapes Decoded');
+          }
+        }
+
+        // Tahap 4: Full-File Acorn AST Array & Multi-Pass Wrapper Resolver
+        // (Tetap dijalankan untuk menangani array di bawah file besar atau decoder kustom yang lolos)
+        if (useResolveArrays) {
+          setStatus('warn', 'Mengekstrak & menyelesaikan dekoder array di seluruh file...', chips);
+          let totalResolved = 0;
+          for (let pass = 0; pass < 4; pass++) {
+            const resolved = await resolveExternalStringDecoders(current);
+            if (resolved.count > 0) {
+              current = resolved.code;
+              totalResolved += resolved.count;
+            } else {
+              break;
+            }
+          }
+          if (totalResolved > 0) {
+            chips.push(`Resolved ${totalResolved} Array Calls`);
+            // Jalankan Webcrack sekali lagi jika baru saja membongkar array besar agar control flow ikut bersih
+            if (useWebcrack && !webcrackSuccess) {
+              const postAst = await runWebcrackAST(current);
+              if (postAst && postAst.trim() !== current.trim()) {
+                current = postAst.trim();
+                chips.push('Post-AST Cleaned');
+              }
+            }
+          }
+        }
+
+        // Tahap 5: Constant & Static Folding akhir
+        if (useConstantFold) {
+          const afterStatic2 = staticDecodeAndFold(current);
+          if (afterStatic2 !== current) {
+            current = afterStatic2;
+            if (!chips.includes('Escapes Decoded')) {
+              chips.push('Constants Folded');
+            }
+          }
+        }
+
+        // Tahap 6: Beautify / Format rapi
+        if (typeof js_beautify === 'function') {
+          current = js_beautify(current, {
+            indent_size: 2,
+            space_in_empty_paren: false,
+            unescape_strings: true,
+            preserve_newlines: true,
+            max_preserve_newlines: 2
+          });
+          chips.push('Beautified');
+        } else {
+          current = fallbackBeautify(current);
+          chips.push('Formatted');
+        }
+
+        outputEl.value = current;
+        updateStats();
+        setStatus(
+          'ok',
+          chips.length > 0
+            ? 'Universal Deobfuscate selesai!'
+            : 'Kode sudah bersih & dirapikan.',
+          chips
+        );
+      } catch (err) {
+        setStatus('err', 'Gagal membongkar script: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    updateStats();
+  </script>
+</body>
+</html>
