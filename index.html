@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBFUSCATOR — ARULL STUDIO</title>
+  <title>OBFUSCATOR - ARULL STUDIO</title>
   <style>
     :root {
       --bg-app: #070b14;
@@ -380,7 +380,7 @@
 
     <!-- Obfuscation & Deobfuscation Configuration -->
     <section class="card">
-      <div class="section-title">Konfigurasi Obfuskasi &amp; Deobfuskasi</div>
+      <div class="section-title">Konfigurasi Obfuscator &amp; Deobfuscator</div>
       <div class="options-grid">
         <div class="option-card" style="display: none;">
           <label class="check-label">
@@ -401,7 +401,7 @@
         <div class="option-card">
           <label class="check-label">
             <input type="checkbox" id="optNumbers" />
-            <span>Obfuskasi Angka Aman</span>
+            <span>Obfuscator Angka Aman</span>
           </label>
           <small class="option-hint">Opsional ekspresi berkurung (a+b) anti Malformed number dengan spasi terjaga.</small>
         </div>
@@ -419,7 +419,7 @@
             <input type="checkbox" id="optRestoreLocals" checked />
             <span>Pulihkan Variabel Lokal (_v...)</span>
           </label>
-          <small class="option-hint">Saat deobfuskasi, mengembalikan nama _v... menjadi nama lokal yang lebih mudah dibaca.</small>
+          <small class="option-hint">Saat deobfuscator, mengembalikan nama _v... menjadi nama lokal yang lebih mudah dibaca.</small>
         </div>
 
         <div class="option-card">
@@ -445,7 +445,7 @@
     <section class="editors-grid">
       <div id="inputCard" class="card editor-card">
         <div class="editor-head">
-          <span class="editor-title">Script Asli / Input</span>
+          <span class="editor-title">Script Asli</span>
           <span class="editor-meta" id="fileBadge"></span>
         </div>
         <textarea
@@ -454,14 +454,13 @@
           spellcheck="false"
           placeholder=""
         ></textarea>
-        <div class="editor-meta" id="inputStats">0 karakter • 0 baris</div>
+        <div class="editor-meta" id="inputStats"></div>
       </div>
 
       <div id="outputCard" class="card editor-card">
         <div class="editor-head">
           <span class="editor-title">Hasil Obfuscator / Deobfuscator</span>
           <div class="action-group">
-            <button type="button" class="btn" id="moveToInputBtn" title="Pindahkan hasil ke editor kiri">Pindah ke Input</button>
             <button type="button" class="btn" id="checkBtn">Cek Sintaks &amp; String</button>
             <button type="button" class="btn" id="copyBtn">Salin File</button>
             <button type="button" class="btn" id="downloadBtn">Unduh File</button>
@@ -474,7 +473,7 @@
           readonly
           placeholder=""
         ></textarea>
-        <div class="editor-meta" id="outputStats">0 karakter • 0 baris</div>
+        <div class="editor-meta" id="outputStats"></div>
         <div id="diagBox" class="diag-box"></div>
       </div>
     </section>
@@ -2082,7 +2081,7 @@
         try {
           if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
             await navigator.clipboard.writeText(val);
-            setStatus("ok", "Hasil berhasil disalin.");
+            setStatus("ok", "File berhasil disalin.");
             return;
           }
         } catch (_) {
@@ -2091,7 +2090,7 @@
         ui.outputEditor.focus();
         ui.outputEditor.select();
         document.execCommand("copy");
-        setStatus("ok", "Hasil berhasil disalin.");
+        setStatus("ok", "File berhasil disalin.");
       });
 
       ui.downloadBtn.addEventListener("click", () => {
