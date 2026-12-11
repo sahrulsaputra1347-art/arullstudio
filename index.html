@@ -362,7 +362,7 @@
     <section class="card top-header">
       <div>
         <h1 class="brand-title">
-          <span class="brand-tag">ARULL STUDIO</span>
+          <span>ARULL STUDIO</span>
         </h1>
         <p class="brand-desc">Selamat datang. nikmati fitur obfuscator &amp; deobfuscator secara gratis. NOTE: Untuk deobfuscator hanya bisa kebuka yang hasil nya dari obfuscator di sini!</p>
       </div>
@@ -440,8 +440,6 @@
         </div>
       </div>
     </section>
-
-    <div id="statusBox" class="status-box"></div>
 
     <!-- Input & Output Editors -->
     <section class="editors-grid">
@@ -532,7 +530,9 @@
         "  ╚════██║   ██║   ██║   ██║██║  ██║██║██║   ██║",
         "  ███████║   ██║   ╚██████╔╝██████╔╝██║╚██████╔╝",
         "  ╚══════╝   ╚═╝    ╚═════╝ ╚═════╝ ╚╝ ╚═════╝ ",
+        
         " Discord Owner: https://discord.com/users/1410357384584495126 "
+        
       ].join("\n");
 
       const PROTECTED_IDENTIFIERS = new Set([
@@ -1636,7 +1636,7 @@
         ui.inputEditor.value = "";
         ui.outputEditor.value = "";
         ui.diagBox.style.display = "none";
-        ui.fileBadge.textContent = "Belum ada file diunggah";
+        ui.fileBadge.textContent = "";
         baseFileName = "RobloxScript";
         refreshStats();
         setStatus("", "Editor dan hasil telah dibersihkan.");
