@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBFUSCATOR &amp; UNIVERSAL DEOBFUSCATOR - ARULL STUDIO</title>
+  <!-- Lua 5.3 / Luau Sandbox VM (Fengari) + JS Beautifier & Acorn AST -->
+  <script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/acorn/8.14.0/acorn.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-surface: #0d1526;
+      --bg-surface-alt: #131e36;
+      --bg-editor: #060911;
+      --border: #1e2d4a;
+      --border-active: #38bdf8;
+      --text-main: #e6edf7;
+      --text-muted: #8fa1bf;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #67e8f9;
+      background-color: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand-desc {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 3px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-select {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-active);
+      background-color: var(--bg-surface-alt);
+      color: #7dd3fc;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn, .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active, .upload-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:hover, .upload-btn:hover {
+      border-color: var(--border-active);
+      background-color: #192847;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-deobf {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-deobf:hover {
+      filter: brightness(1.07);
+    }
+
+    .upload-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+    }
+
+    .upload-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 48px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .engine-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .engine-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .option-item:hover {
+      border-color: var(--border-active);
+    }
+
+    .option-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .option-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .editors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .editors-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editor-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .editor-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    textarea.code-area {
+      width: 100%;
+      min-height: 390px;
+      resize: vertical;
+      background-color: var(--bg-editor);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      outline: none;
+      tab-size: 2;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea.code-area:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .status-ok .dot { background-color: var(--ok); }
+    .status-warn .dot { background-color: var(--warn); }
+    .status-err .dot { background-color: var(--err); }
+
+    .log-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="card top-header">
+      <div>
+        <div class="brand-title">
+          <span>OBFUSCATOR - ARULL STUDIO</span>
+          <span class="brand-tag">LUA / LUAU + JS UNIVERSAL v4.0</span>
+        </div>
+        <p class="brand-desc">Universal Deobfuscator &amp; Obfuscator untuk Roblox Lua/Luau (WeAreDevs, Prometheus, MoonSec, IronBrew, Loadstring) &amp; JavaScript</p>
+      </div>
+      <div class="action-group">
+        <select id="langMode" class="lang-select" title="Pilih bahasa script">
+          <option value="auto" selected>Mode: Auto-Detect</option>
+          <option value="lua">Lua / Luau (Roblox)</option>
+          <option value="js">JavaScript</option>
+        </select>
+        <label class="upload-btn" title="Upload file .lua, .luau, .txt, atau .js">
+          <span>Upload File</span>
+          <input type="file" id="fileInput" accept=".lua,.luau,.txt,.js,.mjs,.cjs,.html" />
+        </label>
+        <button type="button" class="btn" id="btnSample">Contoh Script</button>
+        <button type="button" class="btn btn-primary" id="btnObfuscate">Obfuscate</button>
+        <button type="button" class="btn btn-deobf" id="btnDeobfuscate">Universal Deobfuscate</button>
+      </div>
+    </div>
+
+    <!-- OPTIONS -->
+    <div class="card">
+      <div class="section-title">
+        <span>Konfigurasi Engine (Lua/Luau VM &amp; JavaScript AST)</span>
+        <div class="engine-pills">
+          <span class="engine-pill" id="detectedLangBadge">Bahasa: Auto</span>
+          <span class="engine-pill" id="luaVmBadge">Lua VM: Memeriksa...</span>
+        </div>
+      </div>
+      <div class="options-grid">
+        <label class="option-item">
+          <input type="checkbox" id="optStringArray" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: String Table / Array</span>
+            <span class="option-sub">Enkripsi string ke tabel tersembunyi</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optHexEncode" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: Byte / Escape Encoding</span>
+            <span class="option-sub">Ubah karakter ke \ddd (Lua) atau \xXX (JS)</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optRenameVars" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: Mangle Nama Variabel</span>
+            <span class="option-sub">Acak nama variabel lokal</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optWrapper" checked />
+          <div class="option-info">
+            <span class="option-label">Obf: Loadstring / Eval Wrapper</span>
+            <span class="option-sub">Bungkus eksekusi dinamis</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optSandbox" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: VM &amp; Loadstring Sandbox</span>
+            <span class="option-sub">Bongkar loadstring, WeAreDevs, Packer &amp; eval</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optVmDump" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: Dump Konstanta &amp; Spy API</span>
+            <span class="option-sub">Ekstrak tabel string VM &amp; jejak panggilan Roblox</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optResolveArrays" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: Static &amp; Array Decoder</span>
+            <span class="option-sub">Decode \077\111, string.char, atob &amp; AST</span>
+          </div>
+        </label>
+        <label class="option-item">
+          <input type="checkbox" id="optBeautify" checked />
+          <div class="option-info">
+            <span class="option-label">Deobf: Auto Format / Beautify</span>
+            <span class="option-sub">Rapikan indentasi Lua/Luau &amp; JS</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- EDITORS -->
+    <div class="editors-grid">
+      <div class="card editor-box">
+        <div class="editor-header">
+          <span class="section-title" style="margin-bottom:0;">Input Script (Lua / Luau / JS)</span>
+          <div class="action-group">
+            <span class="editor-meta" id="inputStats">0 karakter</span>
+            <button type="button" class="btn" id="btnClear" style="min-height:32px;padding:4px 10px;font-size:0.78rem;">Bersihkan</button>
+          </div>
+        </div>
+        <textarea id="inputCode" class="code-area" spellcheck="false" placeholder="Tempel script Lua/Luau (WeAreDevs, Prometheus, MoonSec, IronBrew, loadstring) atau JavaScript di sini..."></textarea>
+      </div>
+
+      <div class="card editor-box">
+        <div class="editor-header">
+          <span class="section-title" style="margin-bottom:0;">Output Hasil</span>
+          <div class="action-group">
+            <span class="editor-meta" id="outputStats">0 karakter</span>
+            <button type="button" class="btn" id="btnSwap" style="min-height:32px;padding:4px 10px;font-size:0.78rem;" title="Pindahkan hasil ke Input">Ke Input</button>
+            <button type="button" class="btn" id="btnCopy" style="min-height:32px;padding:4px 10px;font-size:0.78rem;">Salin</button>
+            <button type="button" class="btn" id="btnDownload" style="min-height:32px;padding:4px 10px;font-size:0.78rem;">Download</button>
+          </div>
+        </div>
+        <textarea id="outputCode" class="code-area" spellcheck="false" readonly placeholder="Hasil deobfuscate / obfuscate akan muncul di sini..."></textarea>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar status-ok" id="statusBar">
+      <div class="status-badge">
+        <span class="dot"></span>
+        <span id="statusText">Siap digunakan. Mendukung Lua/Luau (Roblox) &amp; JavaScript.</span>
+      </div>
+      <div class="log-chips" id="logChips"></div>
+    </div>
+
+    <div class="footer-note">
+      ARULL STUDIO &bull; Hybrid Lua/Luau VM Sandbox (Fengari) + JavaScript AST Engine
+    </div>
+  </div>
+
+  <script>
+    const inputEl = document.getElementById('inputCode');
+    const outputEl = document.getElementById('outputCode');
+    const inputStatsEl = document.getElementById('inputStats');
+    const outputStatsEl = document.getElementById('outputStats');
+    const statusBarEl = document.getElementById('statusBar');
+    const statusTextEl = document.getElementById('statusText');
+    const logChipsEl = document.getElementById('logChips');
+    const langModeEl = document.getElementById('langMode');
+    const detectedLangBadgeEl = document.getElementById('detectedLangBadge');
+    const luaVmBadgeEl = document.getElementById('luaVmBadge');
+
+    let lastResolvedLang = 'lua';
+    let cachedWebcrackFn = null;
+    let webcrackLoadFailed = false;
+
+    // Cek status Fengari Lua VM
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.fengari && window.fengari.lua) {
+        luaVmBadgeEl.textContent = 'Lua VM: Fengari Aktif';
+      } else {
+        luaVmBadgeEl.textContent = 'Lua VM: Static Mode';
+      }
+    });
+
+    // =========================================================================
+    // DETEKSI OTOMATIS BAHASA (LUA/LUAU vs JAVASCRIPT)
+    // =========================================================================
+    function detectLanguage(code) {
+      const manual = langModeEl.value;
+      if (manual === 'lua' || manual === 'js') return manual;
+
+      const sample = code.slice(0, 12000);
+      let luaScore = 0;
+      let jsScore = 0;
+
+      // Ciri khas kuat Lua / Luau
+      if (/--\[\[|--[^\n]*/.test(sample)) luaScore += 5;
+      if (/\blocal\s+[a-zA-Z_]/.test(sample)) luaScore += 5;
+      if (/\breturn\s*\(\s*function\s*\(\.\.\.\)/.test(sample)) luaScore += 8;
+      if (/wearedevs\.net|prometheus|moonsec|ironbrew|luraph|psu/i.test(sample)) luaScore += 8;
+      if (/\bloadstring\s*\(/.test(sample)) luaScore += 6;
+      if (/\bstring\.(?:char|byte|sub|gsub|match|gmatch|reverse)\b/.test(sample)) luaScore += 5;
+      if (/\bgame\s*:\s*GetService\b|\bInstance\.new\b|\btask\.wait\b/.test(sample)) luaScore += 6;
+      if (/\bthen\b[\s\S]*?\bend\b/.test(sample)) luaScore += 4;
+      if (/\\\d{3}\\\d{3}/.test(sample)) luaScore += 5;
+      if (/\.\./.test(sample)) luaScore += 2;
+
+      // Ciri khas kuat JavaScript
+      if (/\b(?:const|let|var)\s+[a-zA-Z_$]/.test(sample)) jsScore += 5;
+      if (/=>/.test(sample)) jsScore += 4;
+      if (/\b(?:document|window|console\.log|atob|btoa|XMLHttpRequest|fetch)\b/.test(sample)) jsScore += 6;
+      if (/\beval\s*\(\s*function\s*\(\s*p\s*,\s*a\s*,\s*c\s*,\s*k/.test(sample)) jsScore += 8;
+      if (/===|!==/.test(sample)) jsScore += 4;
+
+      return luaScore >= jsScore ? 'lua' : 'js';
+    }
+
+    function updateStats() {
+      inputStatsEl.textContent = `${inputEl.value.length.toLocaleString('id-ID')} karakter`;
+      outputStatsEl.textContent = `${outputEl.value.length.toLocaleString('id-ID')} karakter`;
+      if (inputEl.value.trim()) {
+        const lang = detectLanguage(inputEl.value);
+        lastResolvedLang = lang;
+        detectedLangBadgeEl.textContent = lang === 'lua' ? 'Bahasa: Lua / Luau' : 'Bahasa: JavaScript';
+      } else {
+        detectedLangBadgeEl.textContent = 'Bahasa: Auto';
+      }
+    }
+
+    function setStatus(type, message, chips = []) {
+      statusBarEl.className = `status-bar status-${type}`;
+      statusTextEl.textContent = message;
+      logChipsEl.innerHTML = '';
+      chips.forEach((label) => {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = label;
+        logChipsEl.appendChild(span);
+      });
+    }
+
+    inputEl.addEventListener('input', updateStats);
+    langModeEl.addEventListener('change', updateStats);
+
+    // Upload File Handler
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        inputEl.value = ev.target.result || '';
+        if (file.name.endsWith('.lua') || file.name.endsWith('.luau')) {
+          langModeEl.value = 'lua';
+        } else if (file.name.endsWith('.js') || file.name.endsWith('.mjs')) {
+          langModeEl.value = 'js';
+        } else {
+          langModeEl.value = 'auto';
+        }
+        updateStats();
+        setStatus('ok', `File "${file.name}" berhasil dimuat (${file.size.toLocaleString('id-ID')} bytes).`);
+      };
+      reader.onerror = () => setStatus('err', 'Gagal membaca file.');
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Sample Script (Simulasi WeAreDevs / Lua Obfuscated)
+    document.getElementById('btnSample').addEventListener('click', () => {
+      langModeEl.value = 'auto';
+      inputEl.value = `--[[ v1.0.0 https://wearedevs.net/obfuscator ]]
+local _0xT = {"\\072\\097\\108\\111\\032\\065\\114\\117\\108\\108\\032\\083\\116\\117\\100\\105\\111", "\\108\\111\\097\\100\\115\\116\\114\\105\\110\\103"}
+local _0xCode = string.char(112, 114, 105, 110, 116, 40, 34, 83, 99, 114, 105, 112, 116, 32, 82, 111, 98, 108, 111, 120, 32, 84, 101, 114, 98, 111, 110, 103, 107, 97, 114, 33, 34, 41)
+print(_0xT[1] .. " - " .. _0xT[2])
+loadstring(_0xCode)()`;
+      updateStats();
+      setStatus('ok', 'Contoh script Lua/Luau obfuscated dimuat. Klik "Universal Deobfuscate".');
+    });
+
+    // Clear, Swap, Copy, Download
+    document.getElementById('btnClear').addEventListener('click', () => {
+      inputEl.value = '';
+      outputEl.value = '';
+      updateStats();
+      setStatus('ok', 'Editor dibersihkan.');
+    });
+
+    document.getElementById('btnSwap').addEventListener('click', () => {
+      if (!outputEl.value.trim()) return;
+      inputEl.value = outputEl.value;
+      outputEl.value = '';
+      updateStats();
+      setStatus('ok', 'Output dipindahkan ke Input.');
+    });
+
+    document.getElementById('btnCopy').addEventListener('click', async () => {
+      if (!outputEl.value) return;
+      try {
+        await navigator.clipboard.writeText(outputEl.value);
+        setStatus('ok', 'Hasil berhasil disalin ke clipboard!');
+      } catch {
+        outputEl.select();
+        document.execCommand('copy');
+        setStatus('ok', 'Hasil berhasil disalin!');
+      }
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      if (!outputEl.value) {
+        setStatus('warn', 'Belum ada hasil untuk diunduh.');
+        return;
+      }
+      const ext = lastResolvedLang === 'lua' ? 'lua' : 'js';
+      const blob = new Blob([outputEl.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `arull-studio-result.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus('ok', `File arull-studio-result.${ext} berhasil diunduh.`);
+    });
+
+    // =========================================================================
+    // BAGIAN 1: OBFUSCATOR (LUA/LUAU & JAVASCRIPT)
+    // =========================================================================
+    function toLuaDecimalEscape(str) {
+      const bytes = new TextEncoder().encode(str);
+      let out = '';
+      bytes.forEach((b) => {
+        out += '\\' + String(b).padStart(3, '0');
+      });
+      return out;
+    }
+
+    function obfuscateLua(source) {
+      let code = source;
+      const chips = [];
+      const useArray = document.getElementById('optStringArray').checked;
+      const useHex = document.getElementById('optHexEncode').checked;
+      const useRename = document.getElementById('optRenameVars').checked;
+      const useWrap = document.getElementById('optWrapper').checked;
+
+      // Hapus komentar single-line & multi-line
+      code = code.replace(/--\[\[[\s\S]*?\]\]/g, '').replace(/--[^\n]*/g, '');
+
+      if (useRename) {
+        const reserved = new Set([
+          'and', 'break', 'do', 'else', 'elseif', 'end', 'false', 'for', 'function',
+          'goto', 'if', 'in', 'local', 'nil', 'not', 'or', 'repeat', 'return',
+          'then', 'true', 'until', 'while', 'continue', 'game', 'workspace', 'script',
+          'Instance', 'Vector3', 'CFrame', 'Color3', 'UDim2', 'Enum', 'task', 'wait',
+          'spawn', 'print', 'warn', 'error', 'pairs', 'ipairs', 'next', 'type', 'typeof',
+          'tostring', 'tonumber', 'string', 'table', 'math', 'bit32', 'os', 'coroutine',
+          'pcall', 'xpcall', 'require', 'loadstring', 'getfenv', 'setfenv', '_G', 'shared'
+        ]);
+        const declRegex = /\blocal\s+(?:function\s+)?([a-zA-Z_][a-zA-Z0-9_]*)/g;
+        const map = new Map();
+        let idx = 1;
+        let m;
+        while ((m = declRegex.exec(code)) !== null) {
+          const name = m[1];
+          if (!reserved.has(name) && !map.has(name)) {
+            map.set(name, '_0x' + (0x100 + idx++).toString(16));
+          }
+        }
+        map.forEach((obf, orig) => {
+          const rx = new RegExp(`(?<!\\.)\\b${orig}\\b`, 'g');
+          code = code.replace(rx, obf);
+        });
+        if (map.size > 0) chips.push(`Mangled ${map.size} vars`);
+      }
+
+      const strRegex = /(["'])(?:(?=(\\?))\2.)*?\1/g;
+      if (useArray) {
+        const pool = [];
+        const tblName = '_0xT' + Math.floor(100 + Math.random() * 899);
+        const fnName = '_0xD' + Math.floor(100 + Math.random() * 899);
+        const key = Math.floor(15 + Math.random() * 90);
+
+        code = code.replace(strRegex, (match) => {
+          const inner = match.slice(1, -1);
+          if (!inner) return match;
+          // Unescape basic sequences
+          const unescaped = inner
+            .replace(/\\n/g, '\n')
+            .replace(/\\r/g, '\r')
+            .replace(/\\t/g, '\t')
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'")
+            .replace(/\\\\/g, '\\');
+
+          const bytes = new TextEncoder().encode(unescaped);
+          const shifted = Array.from(bytes).map((b) => '\\' + String((b + key) % 256).padStart(3, '0')).join('');
+          const entry = `"${shifted}"`;
+          let idx = pool.indexOf(entry);
+          if (idx === -1) {
+            idx = pool.length;
+            pool.push(entry);
+          }
+          return `${fnName}(${idx + 1})`;
+        });
+
+        if (pool.length > 0) {
+          const header = `local ${tblName}={${pool.join(',')}};local function ${fnName}(i)local s=${tblName}[i];local r={};for j=1,#s do r[j]=string.char((string.byte(s,j)-${key})%256)end;return table.concat(r)end;`;
+          code = header + '\n' + code;
+          chips.push(`Encrypted String Table (${pool.length})`);
+        }
+      } else if (useHex) {
+        code = code.replace(strRegex, (match) => {
+          const inner = match.slice(1, -1);
+          return `"${toLuaDecimalEscape(inner)}"`;
+        });
+        chips.push('Decimal Byte Escapes');
+      }
+
+      if (useWrap) {
+        const bytes = new TextEncoder().encode(code);
+        const numList = Array.from(bytes).join(',');
+        code = `--[[ Protected by ARULL STUDIO Luau Obfuscator ]]\nreturn(function(...)local _b={${numList}};local _t={};for _i=1,#_b do _t[_i]=string.char(_b[_i])end;local _f=loadstring or load;return _f(table.concat(_t))(...)end)(...)`;
+        chips.push('Loadstring Bytecode Wrapper');
+      }
+
+      return { code, chips };
+    }
+
+    function toJsHexEscape(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        out += code < 256
+          ? '\\x' + code.toString(16).padStart(2, '0')
+          : '\\u' + code.toString(16).padStart(4, '0');
+      }
+      return out;
+    }
+
+    function obfuscateJS(source) {
+      let code = source;
+      const chips = [];
+      const useArray = document.getElementById('optStringArray').checked;
+      const useHex = document.getElementById('optHexEncode').checked;
+      const useRename = document.getElementById('optRenameVars').checked;
+      const useWrap = document.getElementById('optWrapper').checked;
+
+      if (useRename) {
+        const reserved = new Set([
+          'window', 'document', 'console', 'Math', 'JSON', 'Date', 'Array', 'Object',
+          'String', 'Number', 'Boolean', 'RegExp', 'Promise', 'Error', 'Map', 'Set',
+          'fetch', 'atob', 'btoa', 'eval', 'Function', 'setTimeout', 'setInterval',
+          'undefined', 'null', 'true', 'false', 'this', 'arguments', 'return'
+        ]);
+        const declRegex = /\b(?:var|let|const|function)\s+([a-zA-Z_$][a-zA-Z0-9_$]*)/g;
+        const map = new Map();
+        let idx = 0x1a0;
+        let m;
+        while ((m = declRegex.exec(code)) !== null) {
+          const name = m[1];
+          if (!reserved.has(name) && !map.has(name)) {
+            map.set(name, '_0x' + (idx++).toString(16));
+          }
+        }
+        map.forEach((obfName, origName) => {
+          const safeReplace = new RegExp(`(?<!\\.)\\b${origName}\\b(?!\\s*:)`, 'g');
+          code = code.replace(safeReplace, obfName);
+        });
+        if (map.size > 0) chips.push(`Mangled ${map.size} vars`);
+      }
+
+      const stringRegex = /(["'])(?:(?=(\\?))\2.)*?\1/g;
+      if (useArray) {
+        const pool = [];
+        const arrName = '_0x' + Math.floor(0x1000 + Math.random() * 0x8fff).toString(16);
+        const fnName = '_0x' + Math.floor(0x1000 + Math.random() * 0x8fff).toString(16);
+        const shift = Math.floor(Math.random() * 45) + 11;
+
+        code = code.replace(stringRegex, (match) => {
+          try {
+            const raw = Function(`return (${match})`)();
+            if (typeof raw !== 'string' || raw.length === 0) return match;
+            const encoded = useHex ? `"${toJsHexEscape(raw)}"` : JSON.stringify(raw);
+            let index = pool.indexOf(encoded);
+            if (index === -1) {
+              index = pool.length;
+              pool.push(encoded);
+            }
+            return `${fnName}(0x${(index + shift).toString(16)})`;
+          } catch {
+            return match;
+          }
+        });
+
+        if (pool.length > 0) {
+          const header = `const ${arrName}=[${pool.join(',')}];function ${fnName}(_0xi){return ${arrName}[_0xi-0x${shift.toString(16)}];}`;
+          code = header + '\n' + code;
+          chips.push(`String Array (${pool.length})`);
+        }
+      } else if (useHex) {
+        code = code.replace(stringRegex, (match) => {
+          try {
+            const raw = Function(`return (${match})`)();
+            return typeof raw === 'string' ? `"${toJsHexEscape(raw)}"` : match;
+          } catch {
+            return match;
+          }
+        });
+        chips.push('Hex Strings');
+      }
+
+      if (useWrap) {
+        const utf8Bytes = new TextEncoder().encode(code);
+        let binStr = '';
+        utf8Bytes.forEach((b) => { binStr += String.fromCharCode(b); });
+        const b64 = btoa(binStr);
+        code = `(function(_0x1,_0x2){const _0x3=decodeURIComponent(escape(atob(_0x1)));return _0x2(_0x3);})("${b64}",eval);`;
+        chips.push('Base64 Eval Layer');
+      }
+
+      return { code, chips };
+    }
+
+    document.getElementById('btnObfuscate').addEventListener('click', () => {
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        setStatus('warn', 'Masukkan kode terlebih dahulu.');
+        return;
+      }
+      const lang = detectLanguage(raw);
+      lastResolvedLang = lang;
+      try {
+        const res = lang === 'lua' ? obfuscateLua(raw) : obfuscateJS(raw);
+        outputEl.value = res.code;
+        updateStats();
+        setStatus('ok', `Obfuscate (${lang.toUpperCase()}) selesai!`, res.chips);
+      } catch (err) {
+        setStatus('err', 'Error saat obfuscate: ' + err.message);
+      }
+    });
+
+    // =========================================================================
+    // BAGIAN 2: UNIVERSAL LUA / LUAU DEOBFUSCATOR ENGINE
+    // (Static Escape/Char Decoder + Fengari VM Sandbox + Constant Table Dumper)
+    // =========================================================================
+
+    // A. Decode string literal Lua (\077\111 decimal, \x48 hex, \u{...})
+    function unescapeLuaStringContent(rawInner) {
+      return rawInner.replace(/\\(\d{1,3}|x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|n|r|t|a|b|f|v|\\|"|'|\[|\])/g, (m, seq) => {
+        if (/^\d{1,3}$/.test(seq)) {
+          const code = parseInt(seq, 10);
+          return code >= 0 && code <= 255 ? String.fromCharCode(code) : m;
+        }
+        if (seq.startsWith('x')) {
+          return String.fromCharCode(parseInt(seq.slice(1), 16));
+        }
+        if (seq.startsWith('u{')) {
+          try {
+            return String.fromCodePoint(parseInt(seq.slice(2, -1), 16));
+          } catch {
+            return m;
+          }
+        }
+        const map = {
+          n: '\n', r: '\r', t: '\t', a: '\x07', b: '\b', f: '\f', v: '\v',
+          '\\': '\\', '"': '"', "'": "'", '[': '[', ']': ']'
+        };
+        return map[seq] !== undefined ? map[seq] : m;
+      });
+    }
+
+    function staticDecodeLua(code) {
+      let result = code;
+
+      // 1. Decode string escapes di dalam tanda kutip "..." dan '...'
+      result = result.replace(/(["'])((?:\\.|(?!\1)[^\\])*)\1/g, (match, quote, inner) => {
+        if (!/\\(?:\d{1,3}|x[0-9a-fA-F]{2}|u\{)/.test(inner)) return match;
+        const decoded = unescapeLuaStringContent(inner);
+        // Cek apakah hasil dekode berisi karakter printable atau Base64/teks valid
+        let printable = 0;
+        for (let i = 0; i < decoded.length; i++) {
+          const c = decoded.charCodeAt(i);
+          if ((c >= 32 && c <= 126) || c === 9 || c === 10 || c === 13) printable++;
+        }
+        if (decoded.length > 0 && printable / decoded.length >= 0.75) {
+          const safe = decoded
+            .replace(/\\/g, '\\\\')
+            .replace(/"/g, '\\"')
+            .replace(/\n/g, '\\n')
+            .replace(/\r/g, '\\r')
+            .replace(/\t/g, '\\t');
+          return `"${safe}"`;
+        }
+        return match;
+      });
+
+      // 2. Evaluate string.char(72, 101, ...)
+      result = result.replace(/\bstring\.char\s*\(([\d\s,xXa-fA-F]+)\)/g, (match, args) => {
+        try {
+          const nums = args.split(',').map((n) => Number(n.trim()));
+          if (nums.length === 0 || nums.some((n) => isNaN(n) || n < 0 || n > 255)) return match;
+          const str = String.fromCharCode(...nums);
+          return JSON.stringify(str);
+        } catch {
+          return match;
+        }
+      });
+
+      // 3. Evaluate string.reverse("...")
+      result = result.replace(/\bstring\.reverse\s*\(\s*(["'])((?:\\.|(?!\1)[^\\])*)\1\s*\)/g, (match, _, inner) => {
+        const rev = unescapeLuaStringContent(inner).split('').reverse().join('');
+        return JSON.stringify(rev);
+      });
+
+      // 4. Konversi angka hex & biner Luau (0x1a -> 26, 0b1010 -> 10)
+      result = result.replace(/\b0x([0-9a-fA-F]+)\b/g, (_, hex) => {
+        const num = parseInt(hex, 16);
+        return Number.isSafeInteger(num) ? String(num) : '0x' + hex;
+      });
+      result = result.replace(/\b0b([01_]+)\b/g, (_, bin) => {
+        const num = parseInt(bin.replace(/_/g, ''), 2);
+        return Number.isSafeInteger(num) ? String(num) : '0b' + bin;
+      });
+
+      // 5. Gabungkan penggabungan string Lua: "a" .. "b" -> "ab"
+      let prev;
+      let guard = 0;
+      do {
+        prev = result;
+        result = result.replace(/"([^"\\]*)"\s*\.\.\s*"([^"\\]*)"/g, (_, a, b) =>
+          JSON.stringify(a + b)
+        );
+        result = result.replace(/'([^'\\]*)'\s*\.\.\s*'([^'\\]*)'/g, (_, a, b) =>
+          JSON.stringify(a + b)
+        );
+        guard++;
+      } while (result !== prev && guard < 25);
+
+      return result;
+    }
+
+    // B. Preprocessor Luau -> Lua 5.3 agar bisa dijalankan oleh Fengari VM
+    function transpileLuauToLua53(code) {
+      let out = code;
+      // Hapus shebang atau komentar header
+      // Ubah compound assignment Luau (+=, -=, *=, /=, ..=) sederhana
+      out = out.replace(/([a-zA-Z_][\w.\[\]]*)\s*\.\.=\s*([^\n;]+)/g, '$1 = $1 .. ($2)');
+      out = out.replace(/([a-zA-Z_][\w.\[\]]*)\s*\+=\s*([^\n;]+)/g, '$1 = $1 + ($2)');
+      out = out.replace(/([a-zA-Z_][\w.\[\]]*)\s*-=\s*([^\n;]+)/g, '$1 = $1 - ($2)');
+      out = out.replace(/([a-zA-Z_][\w.\[\]]*)\s*\*=\s*([^\n;]+)/g, '$1 = $1 * ($2)');
+      out = out.replace(/([a-zA-Z_][\w.\[\]]*)\s*\/=\s*([^\n;]+)/g, '$1 = $1 / ($2)');
+      // Ubah integer division // menjadi math.floor(a/b) jika perlu, atau biarkan (Lua 5.3 sudah support //)
+      // Ubah literal biner 0b1010 menjadi desimal
+      out = out.replace(/\b0b([01_]+)\b/g, (_, b) => String(parseInt(b.replace(/_/g, ''), 2)));
+      // Hapus underscore pemisah angka (1_000_000 -> 1000000)
+      out = out.replace(/\b(\d[\d_]*\d)\b/g, (m) => m.replace(/_/g, ''));
+      return out;
+    }
+
+    // C. Eksekusi & Pembongkaran di Fengari Lua VM Sandbox
+    // Mendukung:
+    // 1. Multi-layer loadstring / load
+    // 2. Dekripsi tabel konstanta VM (WeAreDevs, Prometheus, IronBrew, MoonSec, PSU) via debug.getlocal
+    // 3. Pelacakan API Roblox (game:GetService, HttpGet, print, warn, dll.)
+    function runFengariSandbox(luaCode) {
+      if (!window.fengari || !window.fengari.lua || !window.fengari.lauxlib || !window.fengari.lualib) {
+        return { ok: false, error: 'Fengari VM belum dimuat' };
+      }
+
+      const { lua, lauxlib, lualib, to_luastring, to_jsstring } = window.fengari;
+      const L = lauxlib.luaL_newstate();
+      lualib.luaL_openlibs(L);
+
+      const compatAndSpyLua = `
+        _G.__ARULL_LOADSTRINGS = {}
+        _G.__ARULL_API_LOGS = {}
+        _G.__ARULL_CONSTANTS = {}
+        _G.__ARULL_CONST_SEEN = {}
+        _G.__ARULL_STEPS = 0
+        _G.__ARULL_MAX_STEPS = 180000
+
+        local function __record_const(val)
+          if type(val) == "string" and #val >= 2 and #val <= 500 then
+            -- Cek apakah string terbaca (bukan raw binary bytecode)
+            local ok_chars = 0
+            for i = 1, #val do
+              local b = string.byte(val, i)
+              if (b >= 32 and b <= 126) or b == 9 or b == 10 or b == 13 then
+                ok_chars = ok_chars + 1
+              end
+            end
+            if (ok_chars / #val) >= 0.85 and not _G.__ARULL_CONST_SEEN[val] then
+              _G.__ARULL_CONST_SEEN[val] = true
+              table.insert(_G.__ARULL_CONSTANTS, val)
+            end
+          end
+        end
+
+        local function __scan_locals(level)
+          if not debug or not debug.getlocal then return end
+          for lv = level, level + 4 do
+            local idx = 1
+            while true do
+              local name, val = debug.getlocal(lv, idx)
+              if not name then break end
+              if type(val) == "table" and val ~= _G and val ~= _G.__ARULL_CONSTANTS and val ~= _G.__ARULL_CONST_SEEN then
+                local count = 0
+                for k, v in pairs(val) do
+                  count = count + 1
+                  if count > 4000 then break end
+                  if type(v) == "string" then
+                    __record_const(v)
+                  end
+                end
+              elseif type(val) == "string" then
+                __record_const(val)
+              end
+              idx = idx + 1
+            end
+          end
+        end
+
+        -- Polyfill bit32 (wajib untuk WeAreDevs, Prometheus, IronBrew, MoonSec di Lua 5.3)
+        if not bit32 then
+          bit32 = {
+            band = function(a, b) return (math.floor(a) & math.floor(b)) & 0xFFFFFFFF end,
+            bor = function(a, b) return (math.floor(a) | math.floor(b)) & 0xFFFFFFFF end,
+            bxor = function(a, b) return (math.floor(a) ~ math.floor(b)) & 0xFFFFFFFF end,
+            bnot = function(a) return (~math.floor(a)) & 0xFFFFFFFF end,
+            lshift = function(a, b) return (math.floor(a) << math.floor(b)) & 0xFFFFFFFF end,
+            rshift = function(a, b) return (math.floor(a) & 0xFFFFFFFF) >> math.floor(b) end,
+            arshift = function(a, b) return math.floor(a) >> math.floor(b) end,
+            extract = function(n, field, width)
+              width = width or 1
+              return (math.floor(n) >> field) & ((1 << width) - 1)
+            end,
+            replace = function(n, v, field, width)
+              width = width or 1
+              local mask = ((1 << width) - 1) << field
+              return ((math.floor(n) & ~mask) | ((v << field) & mask)) & 0xFFFFFFFF
+            end
+          }
+        end
+
+        if not unpack and table.unpack then unpack = table.unpack end
+        if not table.getn then table.getn = function(t) return #t end end
+        if not table.move then
+          table.move = function(a1, f, e, t, a2)
+            a2 = a2 or a1
+            for i = 0, e - f do a2[t + i] = a1[f + i] end
+            return a2
+          end
+        end
+
+        -- Intercept loadstring / load
+        local orig_load = load
+        local function hooked_load(chunk, chunkname, mode, env)
+          if type(chunk) == "string" and #chunk > 0 then
+            table.insert(_G.__ARULL_LOADSTRINGS, chunk)
+            __scan_locals(2)
+            return function() return nil end
+          end
+          return orig_load(chunk, chunkname, mode, env)
+        end
+        loadstring = hooked_load
+        load = hooked_load
+
+        -- Mock Proxy Objek Roblox (game, workspace, Instance, Vector3, CFrame, task, dll.)
+        local function make_proxy(path)
+          local p = {}
+          local mt = {
+            __index = function(_, k)
+              local next_path = path .. "." .. tostring(k)
+              __scan_locals(2)
+              if k == "HttpGet" or k == "HttpGetAsync" then
+                return function(_, url)
+                  table.insert(_G.__ARULL_API_LOGS, "game:HttpGet(" .. tostring(url) .. ")")
+                  return "--[[ HTTP_GET_URL: " .. tostring(url) .. " ]]"
+                end
+              end
+              if k == "GetService" then
+                return function(_, srv)
+                  local s_path = path .. ':GetService("' .. tostring(srv) .. '")'
+                  table.insert(_G.__ARULL_API_LOGS, s_path)
+                  return make_proxy(s_path)
+                end
+              end
+              return make_proxy(next_path)
+            end,
+            __newindex = function(_, k, v)
+              __scan_locals(2)
+              table.insert(_G.__ARULL_API_LOGS, path .. "." .. tostring(k) .. " = " .. tostring(v))
+            end,
+            __call = function(_, ...)
+              __scan_locals(2)
+              local args = {...}
+              local str_args = {}
+              for i, a in ipairs(args) do
+                if type(a) == "string" then
+                  table.insert(str_args, '"' .. a .. '"')
+                else
+                  table.insert(str_args, tostring(a))
+                end
+              end
+              table.insert(_G.__ARULL_API_LOGS, path .. "(" .. table.concat(str_args, ", ") .. ")")
+              return make_proxy(path .. "()")
+            end,
+            __tostring = function() return path end,
+            __concat = function(a, b) return tostring(a) .. tostring(b) end,
+            __eq = function() return false end,
+            __add = function() return 0 end,
+            __sub = function() return 0 end,
+            __mul = function() return 0 end,
+            __div = function() return 0 end
+          }
+          return setmetatable(p, mt)
+        end
+
+        game = make_proxy("game")
+        workspace = make_proxy("workspace")
+        script = make_proxy("script")
+        Instance = {
+          new = function(cls, parent)
+            local call = 'Instance.new("' .. tostring(cls) .. '")'
+            table.insert(_G.__ARULL_API_LOGS, call)
+            return make_proxy(call)
+          end
+        }
+        Vector3 = make_proxy("Vector3")
+        Vector2 = make_proxy("Vector2")
+        CFrame = make_proxy("CFrame")
+        Color3 = make_proxy("Color3")
+        UDim2 = make_proxy("UDim2")
+        UDim = make_proxy("UDim")
+        BrickColor = make_proxy("BrickColor")
+        Enum = make_proxy("Enum")
+        TweenInfo = make_proxy("TweenInfo")
+        Ray = make_proxy("Ray")
+        Region3 = make_proxy("Region3")
+        task = {
+          wait = function(t) __scan_locals(2); return t or 0 end,
+          spawn = function(fn, ...) if type(fn) == "function" then pcall(fn, ...) end end,
+          delay = function(_, fn, ...) if type(fn) == "function" then pcall(fn, ...) end end,
+          defer = function(fn, ...) if type(fn) == "function" then pcall(fn, ...) end end
+        }
+        wait = task.wait
+        spawn = task.spawn
+        delay = task.delay
+        tick = function() return 1700000000 end
+        getgenv = function() return _G end
+        getrenv = function() return _G end
+        syn = make_proxy("syn")
+        fluxus = make_proxy("fluxus")
+        request = make_proxy("request")
+        http_request = make_proxy("http_request")
+        hookfunction = function(orig, hook) return orig end
+        hookmetamethod = function() return function() end end
+        getrawmetatable = function(t) return getmetatable(t) or {} end
+        setreadonly = function() end
+        newcclosure = function(f) return f end
+        islclosure = function() return true end
+        checkcaller = function() return true end
+
+        print = function(...)
+          __scan_locals(2)
+          local parts = {}
+          for i, v in ipairs({...}) do table.insert(parts, tostring(v)) end
+          table.insert(_G.__ARULL_API_LOGS, "print(" .. table.concat(parts, ", ") .. ")")
+        end
+        warn = function(...)
+          __scan_locals(2)
+          local parts = {}
+          for i, v in ipairs({...}) do table.insert(parts, tostring(v)) end
+          table.insert(_G.__ARULL_API_LOGS, "warn(" .. table.concat(parts, ", ") .. ")")
+        end
+
+        if not getfenv then
+          getfenv = function()
+            __scan_locals(2)
+            return _G
+          end
+        end
+        if not setfenv then
+          setfenv = function(fn, env) return fn end
+        end
+
+        -- Hook instruksi untuk mencegah infinite loop & menangkap tabel konstanta setelah dekripsi
+        if debug and debug.sethook then
+          debug.sethook(function()
+            _G.__ARULL_STEPS = _G.__ARULL_STEPS + 2000
+            if _G.__ARULL_STEPS == 6000 or _G.__ARULL_STEPS == 24000 or _G.__ARULL_STEPS == 60000 or _G.__ARULL_STEPS == 120000 then
+              __scan_locals(2)
+            end
+            if _G.__ARULL_STEPS > _G.__ARULL_MAX_STEPS then
+              __scan_locals(2)
+              error("__ARULL_STEP_LIMIT__")
+            end
+          end, "", 2000)
+        end
+      `;
+
+      // Muat environment sandbox
+      if (lauxlib.luaL_dostring(L, to_luastring(compatAndSpyLua)) !== lua.LUA_OK) {
+        const err = to_jsstring(lua.lua_tostring(L, -1));
+        return { ok: false, error: err };
+      }
+
+      // Jalankan script target
+      const prepared = transpileLuauToLua53(luaCode);
+      const status = lauxlib.luaL_dostring(L, to_luastring(prepared));
+      let runtimeError = null;
+      if (status !== lua.LUA_OK) {
+        const rawErr = to_jsstring(lua.lua_tostring(L, -1));
+        if (!rawErr.includes('__ARULL_STEP_LIMIT__')) {
+          runtimeError = rawErr;
+        }
+      }
+
+      // Ambil hasil ekstraksi dari _G
+      const extractJsCode = `
+        return (function()
+          local res_ls = table.concat(_G.__ARULL_LOADSTRINGS, "\\n-- [NEXT LOADSTRING] --\\n")
+          local res_const = table.concat(_G.__ARULL_CONSTANTS, "\\n")
+          local res_api = table.concat(_G.__ARULL_API_LOGS, "\\n")
+          return res_ls .. "||ARULL_SPLIT||" .. res_const .. "||ARULL_SPLIT||" .. res_api
+        end)()
+      `;
+      let loadstrings = [];
+      let constants = [];
+      let apiLogs = [];
+
+      if (lauxlib.luaL_dostring(L, to_luastring(extractJsCode)) === lua.LUA_OK) {
+        const packed = to_jsstring(lua.lua_tostring(L, -1)) || '';
+        const parts = packed.split('||ARULL_SPLIT||');
+        if (parts[0] && parts[0].trim()) {
+          loadstrings = parts[0].split('\n-- [NEXT LOADSTRING] --\n').filter(Boolean);
+        }
+        if (parts[1] && parts[1].trim()) {
+          constants = parts[1].split('\n').filter(Boolean);
+        }
+        if (parts[2] && parts[2].trim()) {
+          apiLogs = [...new Set(parts[2].split('\n').filter(Boolean))];
+        }
+      }
+
+      return {
+        ok: true,
+        loadstrings,
+        constants,
+        apiLogs,
+        runtimeError
+      };
+    }
+
+    // D. Lua / Luau Code Beautifier (Aman untuk komentar --[[ ... ]] dan blok Lua)
+    function beautifyLua(code) {
+      // Lindungi string dan blok komentar --[[ ... ]]
+      const tokens = [];
+      let protectedCode = code.replace(/--\[\[[\s\S]*?\]\]|--[^\n]*|(["'])(?:\\.|(?!\1)[^\\])*\1/g, (m) => {
+        const id = `__LUA_TOK_${tokens.length}__`;
+        tokens.push(m);
+        return id;
+      });
+
+      // Pisahkan statement titik koma (;) di luar kurung
+      protectedCode = protectedCode.replace(/;\s*/g, '\n');
+
+      // Tambah baris baru sebelum keyword penutup/blok utama jika menyatu dalam satu baris
+      protectedCode = protectedCode
+        .replace(/\b(then|do)\b\s+(?!\n)/g, '$1\n')
+        .replace(/\s+\b(end|else|elseif|until)\b/g, '\n$1')
+        .replace(/\b(end)\b\s+(?=[a-zA-Z_])/g, '$1\n');
+
+      const lines = protectedCode.split('\n');
+      let indent = 0;
+      const formatted = [];
+
+      for (let rawLine of lines) {
+        let line = rawLine.trim();
+        if (!line) continue;
+
+        // Kurangi indent sebelum mencetak jika baris diawali end/else/elseif/until/}
+        if (/^(?:end|else|elseif|until|\}|\))/.test(line)) {
+          indent = Math.max(0, indent - 1);
+        }
+
+        formatted.push('  '.repeat(indent) + line);
+
+        // Hitung pembuka & penutup blok pada baris ini
+        const opens = (line.match(/\b(?:function|then|do|repeat)\b|\{/g) || []).length;
+        const closes = (line.match(/\b(?:end|until)\b|\}/g) || []).length;
+        // Jika baris diawali end/else/elseif/until, penutup awal sudah dikurangi di atas
+        const startsWithClose = /^(?:end|else|elseif|until|\})/.test(line) ? 1 : 0;
+        indent = Math.max(0, indent + opens - (closes - startsWithClose));
+      }
+
+      let out = formatted.join('\n');
+      // Kembalikan token string & komentar asli
+      out = out.replace(/__LUA_TOK_(\d+)__/g, (_, idx) => tokens[Number(idx)]);
+      return out;
+    }
+
+    // E. Orchestrator Deobfuscator Khusus Lua / Luau
+    async function deobfuscateLuaPipeline(rawCode) {
+      const chips = [];
+      let current = rawCode;
+      const useSandbox = document.getElementById('optSandbox').checked;
+      const useVmDump = document.getElementById('optVmDump').checked;
+      const useStatic = document.getElementById('optResolveArrays').checked;
+      const useBeautify = document.getElementById('optBeautify').checked;
+
+      const isWeAreDevs = /wearedevs\.net\/obfuscator/i.test(rawCode);
+      const isVmObfuscator = isWeAreDevs || /return\s*\(\s*function\s*\(\.\.\.\)/.test(rawCode);
+      if (isWeAreDevs) chips.push('Terdeteksi: WeAreDevs VM');
+      else if (isVmObfuscator) chips.push('Terdeteksi: Lua Bytecode VM');
+
+      // Tahap 1: Static Decode (\077\111 decimal, \xXX hex, string.char, string.reverse)
+      if (useStatic) {
+        const decoded = staticDecodeLua(current);
+        if (decoded !== current) {
+          current = decoded;
+          chips.push('Lua Escapes & Char Decoded');
+        }
+      }
+
+      // Tahap 2: Multi-Layer Sandbox Loadstring Unpacker (hingga 8 lapis)
+      let unpackedLayers = 0;
+      let extractedConstants = [];
+      let extractedApiLogs = [];
+
+      if (useSandbox) {
+        for (let layer = 0; layer < 8; layer++) {
+          const vmRes = runFengariSandbox(current);
+          if (!vmRes.ok) break;
+
+          if (vmRes.constants && vmRes.constants.length > 0) {
+            extractedConstants.push(...vmRes.constants);
+          }
+          if (vmRes.apiLogs && vmRes.apiLogs.length > 0) {
+            extractedApiLogs.push(...vmRes.apiLogs);
+          }
+
+          if (vmRes.loadstrings && vmRes.loadstrings.length > 0) {
+            current = vmRes.loadstrings.join('\n\n');
+            unpackedLayers++;
+            if (useStatic) {
+              current = staticDecodeLua(current);
+            }
+          } else {
+            break;
+          }
+        }
+        if (unpackedLayers > 0) {
+          chips.push(`Unpacked ${unpackedLayers} Loadstring Layer`);
+        }
+      }
+
+      // Tahap 3: Beautify Lua/Luau
+      if (useBeautify) {
+        current = beautifyLua(current);
+        chips.push('Lua Formatted');
+      }
+
+      // Tahap 4: Jika script menggunakan Custom Bytecode VM (WeAreDevs / Prometheus / MoonSec / IronBrew),
+      // tampilkan Laporan Konstanta VM Terdekripsi & Jejak Panggilan API di bagian atas output!
+      extractedConstants = [...new Set(extractedConstants)];
+      extractedApiLogs = [...new Set(extractedApiLogs)];
+
+      if (useVmDump && (extractedConstants.length > 0 || extractedApiLogs.length > 0)) {
+        const reportLines = [];
+        reportLines.push('-- ============================================================================');
+        reportLines.push('-- [ARULL STUDIO UNIVERSAL LUA/LUAU VM ANALYZER]');
+        if (isWeAreDevs) {
+          reportLines.push('-- Terdeteksi: WeAreDevs Obfuscator v1.0.0 (Prometheus Custom Bytecode VM)');
+        }
+        reportLines.push('-- ============================================================================');
+
+        if (extractedApiLogs.length > 0) {
+          chips.push(`${extractedApiLogs.length} API Calls Traced`);
+          reportLines.push('--');
+          reportLines.push('-- [1] JEJAK EKSEKUSI & PANGGILAN API ROBLOX (RUNTIME SPY):');
+          extractedApiLogs.slice(0, 150).forEach((log, idx) => {
+            reportLines.push(`--   ${idx + 1}. ${log}`);
+          });
+        }
+
+        if (extractedConstants.length > 0) {
+          chips.push(`${extractedConstants.length} VM Strings Decrypted`);
+          reportLines.push('--');
+          reportLines.push('-- [2] TABEL STRING & KONSTANTA VM TERDEKRIPSI (ISI ASLI DALAM SCRIPT):');
+          extractedConstants.slice(0, 400).forEach((str, idx) => {
+            const cleanOneLine = str.replace(/\r?\n/g, '\\n');
+            reportLines.push(`--   [${idx + 1}] ${JSON.stringify(cleanOneLine)}`);
+          });
+        }
+
+        reportLines.push('-- ============================================================================');
+        reportLines.push('');
+        current = reportLines.join('\n') + current;
+      }
+
+      return { code: current, chips };
+    }
+
+    // =========================================================================
+    // BAGIAN 3: UNIVERSAL JAVASCRIPT DEOBFUSCATOR ENGINE
+    // =========================================================================
+    async function loadWebcrack() {
+      if (cachedWebcrackFn) return cachedWebcrackFn;
+      if (webcrackLoadFailed) return null;
+      try {
+        const mod = await Promise.race([
+          import('https://cdn.jsdelivr.net/npm/webcrack/+esm'),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 6000))
+        ]);
+        const fn = mod.webcrack || (mod.default && mod.default.webcrack) || mod.default;
+        if (typeof fn === 'function') {
+          cachedWebcrackFn = fn;
+          return fn;
+        }
+      } catch {
+        webcrackLoadFailed = true;
+      }
+      return null;
+    }
+
+    function jsSandboxUnpackLayer(code, timeoutMs = 1600) {
+      return new Promise((resolve) => {
+        const iframe = document.createElement('iframe');
+        iframe.setAttribute('sandbox', 'allow-scripts');
+        iframe.style.display = 'none';
+        let done = false;
+        const finish = (val) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          window.removeEventListener('message', onMsg);
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+          resolve(val);
+        };
+        const onMsg = (ev) => {
+          if (ev.source === iframe.contentWindow && ev.data && ev.data.type === 'ARULL_JS_UNPACK') {
+            finish(ev.data.payload);
+          }
+        };
+        window.addEventListener('message', onMsg);
+        const timer = setTimeout(() => finish(null), timeoutMs);
+        const safeCode = code.replace(/<\/script>/gi, '<\\/script>');
+        iframe.srcdoc = `<!DOCTYPE html><html><head><script>
+          (function(){
+            let sent = false;
+            const report = (v) => { if(!sent && typeof v === 'string' && v.trim()){ sent = true; window.parent.postMessage({type:'ARULL_JS_UNPACK',payload:v},'*'); } };
+            window.fetch = () => Promise.reject('blocked');
+            window.XMLHttpRequest = function(){ throw new Error('blocked'); };
+            window.alert = window.confirm = window.prompt = window.open = () => {};
+            window.eval = function(s){ report(s); return s; };
+            const OrigFn = window.Function;
+            window.Function = function(...a){ const b = a[a.length-1]||''; report(String(b)); return function(){}; };
+            window.Function.prototype = OrigFn.prototype;
+            document.write = document.writeln = function(...a){ report(a.join('')); };
+          })();
+        <\/script></head><body><script>try{${safeCode}}catch(e){}<\/script></body></html>`;
+        document.body.appendChild(iframe);
+      });
+    }
+
+    function staticDecodeJS(code) {
+      let result = code;
+      result = result.replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => {
+        try { return String.fromCodePoint(parseInt(h, 16)); } catch { return _; }
+      });
+      result = result.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      result = result.replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+      result = result.replace(/String\.(?:fromCharCode|fromCodePoint)\(([\d\s,xXa-fA-F]+)\)/g, (m, args) => {
+        try {
+          const nums = args.split(',').map((n) => Number(n.trim()));
+          return nums.some(isNaN) ? m : JSON.stringify(String.fromCodePoint(...nums));
+        } catch { return m; }
+      });
+      result = result.replace(/\batob\(\s*(['"`])([A-Za-z0-9+/=]+)\1\s*\)/g, (m, _, b64) => {
+        try { return JSON.stringify(atob(b64)); } catch { return m; }
+      });
+      result = result.replace(/!!\[\]/g, 'true').replace(/!\[\]/g, 'false');
+      result = result.replace(/\b0x([0-9a-fA-F]+)\b/g, (_, h) => String(parseInt(h, 16)));
+      return result;
+    }
+
+    async function deobfuscateJSPipeline(rawCode) {
+      const chips = [];
+      let current = rawCode;
+      if (document.getElementById('optSandbox').checked) {
+        let layers = 0;
+        for (let i = 0; i < 8; i++) {
+          const unpacked = await jsSandboxUnpackLayer(current);
+          if (unpacked && unpacked.trim() && unpacked.trim() !== current.trim()) {
+            current = unpacked.trim();
+            layers++;
+          } else break;
+        }
+        if (layers > 0) chips.push(`Unpacked ${layers} JS Layers`);
+      }
+
+      const wc = await loadWebcrack();
+      if (wc) {
+        try {
+          const res = await wc(current, { unpack: true, unminify: true, deobfuscate: true, mangle: false });
+          if (res && res.code && res.code.trim() !== current.trim()) {
+            current = res.code.trim();
+            chips.push('Webcrack AST');
+          }
+        } catch {}
+      }
+
+      if (document.getElementById('optResolveArrays').checked) {
+        const dec = staticDecodeJS(current);
+        if (dec !== current) {
+          current = dec;
+          chips.push('JS Escapes Decoded');
+        }
+      }
+
+      if (document.getElementById('optBeautify').checked && typeof js_beautify === 'function') {
+        current = js_beautify(current, { indent_size: 2, unescape_strings: true });
+        chips.push('JS Beautified');
+      }
+
+      return { code: current, chips };
+    }
+
+    // =========================================================================
+    // TOMBOL UTAMA UNIVERSAL DEOBFUSCATE
+    // =========================================================================
+    document.getElementById('btnDeobfuscate').addEventListener('click', async () => {
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        setStatus('warn', 'Masukkan script obfuscated terlebih dahulu.');
+        return;
+      }
+
+      const btn = document.getElementById('btnDeobfuscate');
+      btn.disabled = true;
+      const lang = detectLanguage(raw);
+      lastResolvedLang = lang;
+      setStatus('warn', `Membongkar script (${lang === 'lua' ? 'Lua / Luau VM Engine' : 'JavaScript AST Engine'})...`);
+
+      // Beri jeda 30ms agar UI status sempat ter-render sebelum proses sinkron VM berjalan
+      await new Promise((r) => setTimeout(r, 30));
+
+      try {
+        const result = lang === 'lua'
+          ? await deobfuscateLuaPipeline(raw)
+          : await deobfuscateJSPipeline(raw);
+
+        outputEl.value = result.code;
+        updateStats();
+        setStatus(
+          'ok',
+          `Universal Deobfuscate (${lang === 'lua' ? 'Lua / Luau' : 'JavaScript'}) selesai!`,
+          result.chips
+        );
+      } catch (err) {
+        setStatus('err', 'Gagal membongkar script: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    updateStats();
+  </script>
+</body>
+</html>
