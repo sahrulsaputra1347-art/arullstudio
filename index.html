@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBFUSCATOR &amp; DEOBFUSCATOR — ARULL STUDIO V1</title>
+  <title>OBFUSCATOR &amp; DEOBFUSCATOR — ARULL STUDIO</title>
   <style>
     :root {
       --bg-app: #070b14;
@@ -362,7 +362,7 @@
     <section class="card top-header">
       <div>
         <h1 class="brand-title">
-          <span>ARULL STUDIO</span>
+          <span>👑ARULL STUDIO👑</span>
         </h1>
         <p class="brand-desc">Selamat datang. nikmati fitur obfuscator &amp; deobfuscator secara gratis. NOTE: Untuk deobfuscator hanya bisa kebuka yang hasil nya dari obfuscator di sini!</p>
       </div>
@@ -431,7 +431,7 @@
         </div>
 
         <div class="option-card">
-          <label class="field-label" for="optExt">Format File Unduhan</label>
+          <label class="field-label" for="optExt">Pilih File Unduhan</label>
           <select id="optExt" class="field-select">
             <option value=".luau" selected>.luau</option>
             <option value=".lua">.lua</option>
@@ -2050,10 +2050,10 @@
         ui.inputEditor.value = "";
         ui.outputEditor.value = "";
         ui.diagBox.style.display = "none";
-        ui.fileBadge.textContent = "Belum ada file diunggah";
+        ui.fileBadge.textContent = "";
         baseFileName = "RobloxScript";
         refreshStats();
-        setStatus("", "Editor dan hasil telah dibersihkan.");
+        setStatus("", "Semua file telah dibersihkan.");
       });
 
       ui.moveToInputBtn.addEventListener("click", () => {
@@ -2066,7 +2066,7 @@
         ui.outputEditor.value = "";
         ui.diagBox.style.display = "none";
         refreshStats();
-        setStatus("ok", "Hasil dipindahkan ke editor kiri.");
+        setStatus("ok", "Hasil dipindahkan ke kiri.");
       });
 
       ui.obfBtn.addEventListener("click", handleObfuscate);
@@ -2082,7 +2082,7 @@
         try {
           if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
             await navigator.clipboard.writeText(val);
-            setStatus("ok", "Hasil berhasil disalin ke clipboard.");
+            setStatus("ok", "Hasil berhasil disalin.");
             return;
           }
         } catch (_) {
