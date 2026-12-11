@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CodeShield ID — ARULL STUDIO</title>
+  <title>OBFUSCATOR V1 — ARULL STUDIO</title>
   <style>
     :root {
       --bg-app: #070b14;
@@ -415,27 +415,27 @@
     </section>
 
     <!-- Status Indicator -->
-    <div id="statusBox" class="status-box">Siap memproses script Roblox (.luau, .lua, atau .txt). Rename variabel lokal dimatikan default agar pcall &amp; .Success aman.</div>
+    <div id="statusBox" class="status-box"></div>
 
     <!-- Input & Output Editors -->
     <section class="editors-grid">
       <div id="inputCard" class="card editor-card">
         <div class="editor-head">
           <span class="editor-title">Input Script Asli</span>
-          <span class="editor-meta" id="fileBadge">Belum ada file diunggah</span>
+          <span class="editor-meta" id="fileBadge"></span>
         </div>
         <textarea
           id="inputEditor"
           class="code-area"
           spellcheck="false"
-          placeholder="-- Tempel script Roblox Lua / Luau di sini atau ketuk Upload (.luau / .lua / .txt)..."
+          placeholder=""
         ></textarea>
         <div class="editor-meta" id="inputStats">0 karakter • 0 baris</div>
       </div>
 
       <div class="card editor-card">
         <div class="editor-head">
-          <span class="editor-title">Hasil Obfuskasi</span>
+          <span class="editor-title">Hasil Obfuscator</span>
           <div class="action-group">
             <button type="button" class="btn" id="checkBtn">Cek Sintaks &amp; String</button>
             <button type="button" class="btn" id="copyBtn">Salin</button>
