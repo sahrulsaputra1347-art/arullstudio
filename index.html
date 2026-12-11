@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBFUSCATOR - ARULL STUDIO</title>
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-surface: #0d1526;
+      --bg-surface-alt: #131e36;
+      --bg-editor: #060911;
+      --border: #1e2d4a;
+      --border-active: #38bdf8;
+      --text-main: #e6edf7;
+      --text-muted: #8fa1bf;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #67e8f9;
+      background-color: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand-desc {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn, .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active, .upload-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:hover, .upload-btn:hover {
+      border-color: var(--border-active);
+      background-color: #192847;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-deobf {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-deobf:hover {
+      filter: brightness(1.07);
+    }
+
+    .upload-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+    }
+
+    .upload-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 48px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-item:hover {
+      border-color: var(--border-active);
+      background-color: #162340;
+    }
+
+    .option-item input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .option-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .option-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .editors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .editors-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .editor-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .code-area {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      background-color: var(--bg-editor);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      tab-size: 2;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .code-area:focus {
+      border-color: var(--border-active);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .status-msg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .status-ok .status-dot { background-color: var(--ok); }
+    .status-ok { color: #a7f3d0; }
+
+    .status-warn .status-dot { background-color: var(--warn); }
+    .status-warn { color: #fde68a; }
+
+    .status-err .status-dot { background-color: var(--err); }
+    .status-err { color: #fecaca; }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="card top-header">
+      <div>
+        <div class="brand-title">
+          OBFUSCATOR
+          <span class="brand-tag">ARULL STUDIO</span>
+        </div>
+        <div class="brand-desc">
+          Proteksi &amp; pemulihan script Lua / Luau (Kompatibel penuh dengan Roblox Studio)
+        </div>
+      </div>
+
+      <div class="action-group">
+        <label class="upload-btn" title="Unggah file .lua, .luau, atau .txt">
+          <span>Upload File</span>
+          <input type="file" id="fileInput" accept=".lua,.luau,.txt,.js" />
+        </label>
+        <button type="button" class="btn btn-primary" id="btnObfuscate">Obfuscate</button>
+        <button type="button" class="btn btn-deobf" id="btnDeobfuscate">Deobfuscate</button>
+        <button type="button" class="btn" id="btnCopy">Copy Hasil</button>
+        <button type="button" class="btn" id="btnDownload">Download</button>
+      </div>
+    </div>
+
+    <!-- Opsi Konfigurasi -->
+    <div class="card">
+      <div class="section-title">
+        <span>Opsi Proteksi &amp; Deobfuscate</span>
+        <div class="mini-actions">
+          <button type="button" class="btn btn-sm" id="btnSample">Isi Contoh Script</button>
+          <button type="button" class="btn btn-sm" id="btnSwap">Pindah Output ke Input</button>
+          <button type="button" class="btn btn-sm" id="btnClear">Bersihkan</button>
+        </div>
+      </div>
+
+      <div class="options-grid">
+        <label class="option-item">
+          <input type="checkbox" id="optEncryptStrings" checked />
+          <div class="option-label">
+            <span class="option-title">Enkripsi String (XOR)</span>
+            <span class="option-sub">Mengubah teks/string menjadi byte terenkripsi dengan decoder otomatis.</span>
+          </div>
+        </label>
+
+        <label class="option-item">
+          <input type="checkbox" id="optRenameLocals" checked />
+          <div class="option-label">
+            <span class="option-title">Acak Variabel Lokal</span>
+            <span class="option-sub">Mengganti nama variabel &amp; parameter lokal tanpa merusak API Roblox.</span>
+          </div>
+        </label>
+
+        <label class="option-item">
+          <input type="checkbox" id="optJunkCode" checked />
+          <div class="option-label">
+            <span class="option-title">Anti-Tamper &amp; Junk Block</span>
+            <span class="option-sub">Menyisipkan percabangan palsu agar alur kode sulit dibaca manual.</span>
+          </div>
+        </label>
+
+        <label class="option-item">
+          <input type="checkbox" id="optMinify" checked />
+          <div class="option-label">
+            <span class="option-title">Minify &amp; Hapus Komentar</span>
+            <span class="option-sub">Menghapus komentar serta memadatkan spasi/baris kode.</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-msg" id="statusMsg">
+        <span class="status-dot"></span>
+        <span id="statusText">Siap. Tempel kode atau unggah file (.lua / .luau / .txt).</span>
+      </div>
+      <div class="editor-meta" id="fileMeta">File: script.luau</div>
+    </div>
+
+    <!-- Editor Input & Output -->
+    <div class="editors-grid">
+      <div class="card">
+        <div class="editor-header">
+          <span class="section-title" style="margin-bottom: 0;">Input Script</span>
+          <span class="editor-meta" id="inputStats">0 karakter | 0 baris</span>
+        </div>
+        <textarea
+          id="inputCode"
+          class="code-area"
+          spellcheck="false"
+          placeholder="-- Tempel script Lua / Luau di sini atau klik Upload File..."
+        ></textarea>
+      </div>
+
+      <div class="card">
+        <div class="editor-header">
+          <span class="section-title" style="margin-bottom: 0;">Output Hasil</span>
+          <span class="editor-meta" id="outputStats">0 karakter | 0 baris</span>
+        </div>
+        <textarea
+          id="outputCode"
+          class="code-area"
+          spellcheck="false"
+          readonly
+          placeholder="-- Hasil Obfuscate atau Deobfuscate akan muncul di sini..."
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const inputEl = document.getElementById("inputCode");
+      const outputEl = document.getElementById("outputCode");
+      const fileInputEl = document.getElementById("fileInput");
+      const fileMetaEl = document.getElementById("fileMeta");
+      const inputStatsEl = document.getElementById("inputStats");
+      const outputStatsEl = document.getElementById("outputStats");
+      const statusMsgEl = document.getElementById("statusMsg");
+      const statusTextEl = document.getElementById("statusText");
+
+      const optEncryptStrings = document.getElementById("optEncryptStrings");
+      const optRenameLocals = document.getElementById("optRenameLocals");
+      const optJunkCode = document.getElementById("optJunkCode");
+      const optMinify = document.getElementById("optMinify");
+
+      let currentFileName = "script.luau";
+      let lastActionType = "obf";
+
+      function setStatus(text, type = "info") {
+        statusMsgEl.className = "status-msg";
+        if (type === "ok") statusMsgEl.classList.add("status-ok");
+        else if (type === "warn") statusMsgEl.classList.add("status-warn");
+        else if (type === "err") statusMsgEl.classList.add("status-err");
+        statusTextEl.textContent = text;
+      }
+
+      function updateStats() {
+        const inVal = inputEl.value;
+        const outVal = outputEl.value;
+        const inLines = inVal ? inVal.split(/\r?\n/).length : 0;
+        const outLines = outVal ? outVal.split(/\r?\n/).length : 0;
+        inputStatsEl.textContent = `${inVal.length.toLocaleString("id-ID")} karakter | ${inLines} baris`;
+        outputStatsEl.textContent = `${outVal.length.toLocaleString("id-ID")} karakter | ${outLines} baris`;
+      }
+
+      inputEl.addEventListener("input", updateStats);
+
+      // Upload File
+      fileInputEl.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        currentFileName = file.name;
+        fileMetaEl.textContent = `File: ${currentFileName}`;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          inputEl.value = evt.target.result || "";
+          updateStats();
+          setStatus(`File "${currentFileName}" berhasil dimuat.`, "ok");
+        };
+        reader.onerror = function () {
+          setStatus("Gagal membaca file yang dipilih.", "err");
+        };
+        reader.readAsText(file, "UTF-8");
+        fileInputEl.value = "";
+      });
+
+      // Sample Script
+      document.getElementById("btnSample").addEventListener("click", function () {
+        inputEl.value = [
+          "-- Contoh Script Roblox Luau - ARULL STUDIO",
+          'local Players = game:GetService("Players")',
+          'local ReplicatedStorage = game:GetService("ReplicatedStorage")',
+          "",
+          "local function greetPlayer(player)",
+          '    local rankTitle = "VIP MEMBER"',
+          '    local welcomeMessage = "Selamat datang di ARULL STUDIO, " .. player.Name .. " [" .. rankTitle .. "]"',
+          "    print(welcomeMessage)",
+          "end",
+          "",
+          "Players.PlayerAdded:Connect(function(plr)",
+          "    task.wait(1)",
+          "    greetPlayer(plr)",
+          "end)"
+        ].join("\n");
+        updateStats();
+        setStatus("Contoh script Luau dimuat ke editor input.", "info");
+      });
+
+      // Swap Output -> Input
+      document.getElementById("btnSwap").addEventListener("click", function () {
+        if (!outputEl.value.trim()) {
+          setStatus("Output masih kosong untuk dipindahkan.", "warn");
+          return;
+        }
+        inputEl.value = outputEl.value;
+        outputEl.value = "";
+        updateStats();
+        setStatus("Output dipindahkan ke Input. Silakan lanjutkan proses.", "info");
+      });
+
+      // Clear
+      document.getElementById("btnClear").addEventListener("click", function () {
+        inputEl.value = "";
+        outputEl.value = "";
+        currentFileName = "script.luau";
+        fileMetaEl.textContent = `File: ${currentFileName}`;
+        updateStats();
+        setStatus("Editor dibersihkan.", "info");
+      });
+
+      // Copy Output
+      document.getElementById("btnCopy").addEventListener("click", async function () {
+        const text = outputEl.value;
+        if (!text.trim()) {
+          setStatus("Belum ada hasil di Output untuk disalin.", "warn");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Hasil berhasil disalin ke clipboard!", "ok");
+        } catch (_) {
+          outputEl.select();
+          document.execCommand("copy");
+          setStatus("Hasil berhasil disalin ke clipboard!", "ok");
+        }
+      });
+
+      // Download Output
+      document.getElementById("btnDownload").addEventListener("click", function () {
+        const text = outputEl.value;
+        if (!text.trim()) {
+          setStatus("Belum ada hasil di Output untuk diunduh.", "warn");
+          return;
+        }
+        const dotIdx = currentFileName.lastIndexOf(".");
+        const base = dotIdx > 0 ? currentFileName.slice(0, dotIdx) : currentFileName;
+        const ext = dotIdx > 0 ? currentFileName.slice(dotIdx) : ".luau";
+        const suffix = lastActionType === "deobf" ? "_deobf" : "_obf";
+        const downloadName = `${base}${suffix}${ext}`;
+
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setStatus(`File "${downloadName}" berhasil diunduh.`, "ok");
+      });
+
+      // =========================================================
+      // TOKENIZER LUA / LUAU
+      // =========================================================
+      const LUA_KEYWORDS = new Set([
+        "and", "break", "do", "else", "elseif", "end", "false", "for",
+        "function", "goto", "if", "in", "local", "nil", "not", "or",
+        "repeat", "return", "then", "true", "until", "while", "continue",
+        "type", "export"
+      ]);
+
+      function tokenizeLua(src) {
+        const tokens = [];
+        let i = 0;
+        const len = src.length;
+
+        while (i < len) {
+          const rest = src.slice(i);
+
+          // 1. Long comment --[=[ ... ]=]
+          const longCommentMatch = rest.match(/^--\[(=*)\[([\s\S]*?)\]\1\]/);
+          if (longCommentMatch) {
+            tokens.push({ type: "comment", value: longCommentMatch[0] });
+            i += longCommentMatch[0].length;
+            continue;
+          }
+
+          // 2. Single-line comment --...
+          const lineCommentMatch = rest.match(/^--[^\r\n]*/);
+          if (lineCommentMatch) {
+            tokens.push({ type: "comment", value: lineCommentMatch[0] });
+            i += lineCommentMatch[0].length;
+            continue;
+          }
+
+          // 3. Long string [=[ ... ]=]
+          const longStrMatch = rest.match(/^\[(=*)\[([\s\S]*?)\]\1\]/);
+          if (longStrMatch) {
+            tokens.push({ type: "string", value: longStrMatch[0] });
+            i += longStrMatch[0].length;
+            continue;
+          }
+
+          // 4. Quoted string "..." or '...'
+          if (src[i] === '"' || src[i] === "'") {
+            const quote = src[i];
+            let j = i + 1;
+            while (j < len) {
+              if (src[j] === "\\") {
+                j += 2;
+                continue;
+              }
+              if (src[j] === quote) {
+                j++;
+                break;
+              }
+              j++;
+            }
+            tokens.push({ type: "string", value: src.slice(i, j) });
+            i = j;
+            continue;
+          }
+
+          // 5. Whitespace
+          const wsMatch = rest.match(/^\s+/);
+          if (wsMatch) {
+            tokens.push({ type: "ws", value: wsMatch[0] });
+            i += wsMatch[0].length;
+            continue;
+          }
+
+          // 6. Number
+          const numMatch = rest.match(/^0[xX][0-9a-fA-F_]+|^0[bB][01_]+|^\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?/);
+          if (numMatch) {
+            tokens.push({ type: "number", value: numMatch[0] });
+            i += numMatch[0].length;
+            continue;
+          }
+
+          // 7. Identifier / Keyword
+          const idMatch = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+          if (idMatch) {
+            const word = idMatch[0];
+            tokens.push({
+              type: LUA_KEYWORDS.has(word) ? "keyword" : "ident",
+              value: word
+            });
+            i += word.length;
+            continue;
+          }
+
+          // 8. Multi-char or single-char operator/symbol
+          const opMatch = rest.match(/^(?:\.\.\.|\.\.|==|~=|<=|>=|::|\/\/|<<|>>|\+=|-=|\*=|\/=|%=|\^=|\.\.=|.)/);
+          tokens.push({ type: "punct", value: opMatch[0] });
+          i += opMatch[0].length;
+        }
+
+        return tokens;
+      }
+
+      // Parse Lua string literal ke string JS mentah
+      function parseLuaStringLiteral(tokenVal) {
+        const longMatch = tokenVal.match(/^\[(=*)\[([\s\S]*?)\]\1\]$/);
+        if (longMatch) {
+          let content = longMatch[2];
+          if (content.startsWith("\r\n")) content = content.slice(2);
+          else if (content.startsWith("\n")) content = content.slice(1);
+          return content;
+        }
+
+        const inner = tokenVal.slice(1, -1);
+        let out = "";
+        for (let i = 0; i < inner.length; i++) {
+          const ch = inner[i];
+          if (ch !== "\\") {
+            out += ch;
+            continue;
+          }
+          i++;
+          if (i >= inner.length) break;
+          const esc = inner[i];
+          if (esc === "n") out += "\n";
+          else if (esc === "r") out += "\r";
+          else if (esc === "t") out += "\t";
+          else if (esc === "a") out += "\x07";
+          else if (esc === "b") out += "\b";
+          else if (esc === "f") out += "\f";
+          else if (esc === "v") out += "\v";
+          else if (esc === "\\") out += "\\";
+          else if (esc === '"') out += '"';
+          else if (esc === "'") out += "'";
+          else if (esc === "\n") out += "\n";
+          else if (esc === "\r") {
+            if (inner[i + 1] === "\n") i++;
+            out += "\n";
+          } else if (esc === "z") {
+            while (i + 1 < inner.length && /\s/.test(inner[i + 1])) i++;
+          } else if (esc === "x") {
+            const hex = inner.slice(i + 1, i + 3);
+            if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+              out += String.fromCharCode(parseInt(hex, 16));
+              i += 2;
+            }
+          } else if (esc === "u" && inner[i + 1] === "{") {
+            const closeIdx = inner.indexOf("}", i + 2);
+            if (closeIdx !== -1) {
+              const codePoint = parseInt(inner.slice(i + 2, closeIdx), 16);
+              if (!Number.isNaN(codePoint)) {
+                out += String.fromCodePoint(codePoint);
+              }
+              i = closeIdx;
+            }
+          } else if (/[0-9]/.test(esc)) {
+            const decMatch = inner.slice(i, i + 3).match(/^\d{1,3}/);
+            const code = parseInt(decMatch[0], 10);
+            out += String.fromCharCode(code & 0xff);
+            i += decMatch[0].length - 1;
+          } else {
+            out += esc;
+          }
+        }
+        return out;
+      }
+
+      // Format string JS kembali menjadi literal Lua yang aman
+      function toLuaStringLiteral(str) {
+        let escaped = "";
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i);
+          if (code === 92) escaped += "\\\\";
+          else if (code === 34) escaped += '\\"';
+          else if (code === 10) escaped += "\\n";
+          else if (code === 13) escaped += "\\r";
+          else if (code === 9) escaped += "\\t";
+          else if (code < 32 || code === 127) {
+            escaped += "\\" + code.toString(10);
+          } else {
+            escaped += str[i];
+          }
+        }
+        return `"${escaped}"`;
+      }
+
+      function nextSignificantToken(tokens, startIdx) {
+        for (let i = startIdx; i < tokens.length; i++) {
+          if (tokens[i].type !== "ws" && tokens[i].type !== "comment") {
+            return { token: tokens[i], index: i };
+          }
+        }
+        return null;
+      }
+
+      function prevSignificantToken(tokens, startIdx) {
+        for (let i = startIdx; i >= 0; i--) {
+          if (tokens[i].type !== "ws" && tokens[i].type !== "comment") {
+            return { token: tokens[i], index: i };
+          }
+        }
+        return null;
+      }
+
+      // Lewati anotasi tipe Luau (mis. : Player, : (a: number) -> string, : { [string]: any })
+      function skipLuauTypeAnnotation(tokens, startIdx, stopAtSet) {
+        let idx = startIdx;
+        let pDepth = 0;
+        let bDepth = 0;
+        let sDepth = 0;
+        let aDepth = 0;
+        while (idx < tokens.length) {
+          const t = tokens[idx];
+          if (t.type === "punct") {
+            if (t.value === "(") pDepth++;
+            else if (t.value === ")") {
+              if (pDepth === 0 && stopAtSet.has(")")) break;
+              if (pDepth > 0) pDepth--;
+            } else if (t.value === "{") bDepth++;
+            else if (t.value === "}") {
+              if (bDepth === 0 && stopAtSet.has("}")) break;
+              if (bDepth > 0) bDepth--;
+            } else if (t.value === "[") sDepth++;
+            else if (t.value === "]") {
+              if (sDepth === 0 && stopAtSet.has("]")) break;
+              if (sDepth > 0) sDepth--;
+            } else if (t.value === "<") aDepth++;
+            else if (t.value === ">") {
+              if (aDepth > 0) aDepth--;
+            } else if (pDepth === 0 && bDepth === 0 && sDepth === 0 && aDepth === 0 && stopAtSet.has(t.value)) {
+              break;
+            }
+          }
+          idx++;
+        }
+        return idx;
+      }
+
+      // Parse daftar parameter di dalam (...) sambil melewati tipe Luau
+      function parseFunctionParams(tokens, openParenIdx, declareFn) {
+        let pIdx = openParenIdx + 1;
+        while (pIdx < tokens.length) {
+          const pt = tokens[pIdx];
+          if (pt.type === "ws" || pt.type === "comment") {
+            pIdx++;
+            continue;
+          }
+          if (pt.type === "punct" && pt.value === ")") {
+            break;
+          }
+          if (pt.type === "ident") {
+            pt.value = declareFn(pt.value);
+            pIdx++;
+            const afterParam = nextSignificantToken(tokens, pIdx);
+            if (afterParam && afterParam.token.type === "punct" && afterParam.token.value === ":") {
+              pIdx = skipLuauTypeAnnotation(tokens, afterParam.index + 1, new Set([",", ")"]));
+              if (pIdx < tokens.length && tokens[pIdx].value === ",") {
+                pIdx++;
+              }
+              continue;
+            }
+            if (afterParam && afterParam.token.value === ",") {
+              pIdx = afterParam.index + 1;
+              continue;
+            }
+            continue;
+          }
+          pIdx++;
+        }
+        return pIdx;
+      }
+
+      // =========================================================
+      // RENAME LOCAL VARIABLES (AMAN UNTUK ROBLOX API)
+      // =========================================================
+      function renameLocalVariables(tokens) {
+        const scopes = [new Map()];
+        let nameCounter = 0;
+        const usedNames = new Set();
+
+        for (const t of tokens) {
+          if (t.type === "ident") usedNames.add(t.value);
+        }
+
+        function genMangledName() {
+          const glyphs = ["I", "l", "1", "O", "0"];
+          while (true) {
+            nameCounter++;
+            let n = nameCounter;
+            let suffix = "";
+            while (n > 0) {
+              suffix = glyphs[n % glyphs.length] + suffix;
+              n = Math.floor(n / glyphs.length);
+            }
+            const candidate = "_0x" + nameCounter.toString(16) + suffix;
+            if (!usedNames.has(candidate) && !LUA_KEYWORDS.has(candidate)) {
+              usedNames.add(candidate);
+              return candidate;
+            }
+          }
+        }
+
+        function declareLocal(name) {
+          const mangled = genMangledName();
+          scopes[scopes.length - 1].set(name, mangled);
+          return mangled;
+        }
+
+        function resolveLocal(name) {
+          for (let s = scopes.length - 1; s >= 0; s--) {
+            if (scopes[s].has(name)) return scopes[s].get(name);
+          }
+          return null;
+        }
+
+        let braceDepth = 0;
+        let pendingForDo = false;
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (tok.type === "ws" || tok.type === "comment") continue;
+
+          if (tok.type === "punct") {
+            if (tok.value === "{") braceDepth++;
+            else if (tok.value === "}" && braceDepth > 0) braceDepth--;
+            continue;
+          }
+
+          if (tok.type === "keyword") {
+            // elseif menutup cabang if/elseif sebelumnya sebelum 'then' membuka scope baru
+            if (tok.value === "elseif") {
+              if (scopes.length > 1) scopes.pop();
+              continue;
+            }
+
+            // Masuk blok scope baru
+            if (tok.value === "do" || tok.value === "then" || tok.value === "repeat") {
+              if (tok.value === "do" && pendingForDo) {
+                pendingForDo = false;
+              } else {
+                scopes.push(new Map());
+              }
+              continue;
+            }
+            if (tok.value === "end" || tok.value === "until") {
+              if (scopes.length > 1) scopes.pop();
+              continue;
+            }
+
+            // local declaration
+            if (tok.value === "local") {
+              const next1 = nextSignificantToken(tokens, i + 1);
+              if (next1 && next1.token.type === "keyword" && next1.token.value === "function") {
+                // local function foo(a, b)
+                const fnName = nextSignificantToken(tokens, next1.index + 1);
+                if (fnName && fnName.token.type === "ident") {
+                  fnName.token.value = declareLocal(fnName.token.value);
+                  scopes.push(new Map());
+                  const openParen = nextSignificantToken(tokens, fnName.index + 1);
+                  if (openParen && openParen.token.value === "(") {
+                    i = parseFunctionParams(tokens, openParen.index, declareLocal);
+                  }
+                }
+                continue;
+              }
+
+              // local a, b, c = ...
+              let scan = i + 1;
+              while (scan < tokens.length) {
+                const st = tokens[scan];
+                if (st.type === "ws" || st.type === "comment") {
+                  scan++;
+                  continue;
+                }
+                if (st.type === "ident") {
+                  st.value = declareLocal(st.value);
+                  scan++;
+                  const afterId = nextSignificantToken(tokens, scan);
+                  if (afterId && afterId.token.value === ":") {
+                    scan = skipLuauTypeAnnotation(tokens, afterId.index + 1, new Set([",", "="]));
+                    if (scan < tokens.length && tokens[scan].value === ",") {
+                      scan++;
+                      continue;
+                    }
+                    break;
+                  }
+                  if (afterId && afterId.token.value === ",") {
+                    scan = afterId.index + 1;
+                    continue;
+                  }
+                  break;
+                }
+                break;
+              }
+              i = scan - 1;
+              continue;
+            }
+
+            // function(...) atau function Obj:Method(a, b)
+            if (tok.value === "function") {
+              scopes.push(new Map());
+              let scan = i + 1;
+              while (scan < tokens.length) {
+                const st = tokens[scan];
+                if (st.type === "punct" && st.value === "(") {
+                  i = parseFunctionParams(tokens, scan, declareLocal);
+                  break;
+                }
+                scan++;
+              }
+              continue;
+            }
+
+            // for i = ... atau for k, v in ...
+            if (tok.value === "for") {
+              scopes.push(new Map());
+              pendingForDo = true;
+              let scan = i + 1;
+              while (scan < tokens.length) {
+                const st = tokens[scan];
+                if (st.type === "ws" || st.type === "comment") {
+                  scan++;
+                  continue;
+                }
+                if (st.type === "ident") {
+                  st.value = declareLocal(st.value);
+                  scan++;
+                  const afterId = nextSignificantToken(tokens, scan);
+                  if (afterId && afterId.token.value === ":") {
+                    scan = skipLuauTypeAnnotation(tokens, afterId.index + 1, new Set([",", "=", "in"]));
+                    if (scan < tokens.length && tokens[scan].value === ",") {
+                      scan++;
+                      continue;
+                    }
+                    break;
+                  }
+                  if (afterId && afterId.token.value === ",") {
+                    scan = afterId.index + 1;
+                    continue;
+                  }
+                  break;
+                }
+                break;
+              }
+              i = scan - 1;
+              continue;
+            }
+          }
+
+          // Referensi identifier biasa
+          if (tok.type === "ident") {
+            const prev = prevSignificantToken(tokens, i - 1);
+            // Jangan rename properti/method setelah '.' atau ':'
+            if (prev && prev.token.type === "punct" && (prev.token.value === "." || prev.token.value === ":")) {
+              continue;
+            }
+            // Jangan rename key tabel { namaKey = nilai }
+            if (braceDepth > 0) {
+              const next = nextSignificantToken(tokens, i + 1);
+              if (next && next.token.type === "punct" && next.token.value === "=") {
+                continue;
+              }
+            }
+            const mapped = resolveLocal(tok.value);
+            if (mapped) {
+              tok.value = mapped;
+            }
+          }
+        }
+      }
+
+      // =========================================================
+      // OBFUSCATOR ENGINE
+      // =========================================================
+      function obfuscateLua(source) {
+        const tokens = tokenizeLua(source);
+
+        // 1. Rename variabel lokal terlebih dahulu
+        if (optRenameLocals.checked) {
+          renameLocalVariables(tokens);
+        }
+
+        // 2. Enkripsi string literal dengan XOR byte table (Pure Lua / Roblox Luau safe)
+        let stringHeader = "";
+        if (optEncryptStrings.checked) {
+          const encoder = new TextEncoder();
+          const packedBytes = [];
+          const keyLen = 8;
+          const xorKey = [];
+          for (let k = 0; k < keyLen; k++) {
+            xorKey.push(Math.floor(Math.random() * 251) + 3);
+          }
+          const seed = Math.floor(Math.random() * 199) + 11;
+          let encryptedCount = 0;
+
+          for (let i = 0; i < tokens.length; i++) {
+            if (tokens[i].type !== "string") continue;
+            const rawStr = parseLuaStringLiteral(tokens[i].value);
+            const utf8Bytes = encoder.encode(rawStr);
+            const offset = packedBytes.length + 1; // 1-based index di Lua
+            const length = utf8Bytes.length;
+
+            for (let b = 0; b < length; b++) {
+              const rolling = (xorKey[(offset + b - 1) % keyLen] + ((offset + b) * seed)) % 256;
+              packedBytes.push(utf8Bytes[b] ^ rolling);
+            }
+
+            tokens[i].type = "raw";
+            tokens[i].value = `_AS_STR(${offset},${length})`;
+            encryptedCount++;
+          }
+
+          if (encryptedCount > 0) {
+            const keyStr = xorKey.join(",");
+            const poolStr = packedBytes.join(",");
+            stringHeader =
+              `local _AS_K={${keyStr}} ` +
+              `local _AS_P={${poolStr}} ` +
+              `local _AS_S=${seed} ` +
+              `local _AS_C={} ` +
+              `local function _AS_BXOR(a,b) local r,p=0,1 while a>0 or b>0 do local x,y=a%2,b%2 if x~=y then r=r+p end a=(a-x)/2 b=(b-y)/2 p=p*2 end return r end ` +
+              `local function _AS_STR(o,l) local k=o..":"..l if _AS_C[k]~=nil then return _AS_C[k] end local t={} for i=0,l-1 do local idx=o+i local rl=(_AS_K[((idx-1)%${keyLen})+1]+(idx*_AS_S))%256 t[i+1]=string.char(_AS_BXOR(_AS_P[idx],rl)) end local s=table.concat(t) _AS_C[k]=s return s end\n`;
+          }
+        }
+
+        // 3. Susun ulang token (Minify / Hapus komentar + jaga pemisah token aman)
+        const stripComments = optMinify.checked;
+        const compactWs = optMinify.checked;
+        let body = "";
+        let lastOutputChar = "";
+
+        function needsSeparator(prevChar, nextVal) {
+          if (!prevChar || !nextVal) return false;
+          const nextFirst = nextVal[0];
+          // Identifier/angka tidak boleh menempel dengan identifier/angka (mis. print"Hi" -> print _AS_STR)
+          if (/[A-Za-z0-9_]/.test(prevChar) && /[A-Za-z0-9_]/.test(nextFirst)) return true;
+          // Angka tidak boleh menempel dengan '.' atau '..' (mis. 1 .. "a" -> 1 .._AS_STR)
+          if (/[0-9]/.test(prevChar) && nextFirst === ".") return true;
+          // Dua tanda '-' tidak boleh menempel menjadi komentar '--'
+          if (prevChar === "-" && nextFirst === "-") return true;
+          return false;
+        }
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (tok.type === "comment") {
+            if (!stripComments) {
+              body += tok.value;
+              lastOutputChar = tok.value.slice(-1);
+            }
+            continue;
+          }
+
+          if (tok.type === "ws") {
+            if (!compactWs) {
+              body += tok.value;
+              lastOutputChar = tok.value.slice(-1);
+            } else {
+              const nextTok = nextSignificantToken(tokens, i + 1);
+              if (nextTok && needsSeparator(lastOutputChar, nextTok.token.value)) {
+                body += " ";
+                lastOutputChar = " ";
+              }
+            }
+            continue;
+          }
+
+          if (needsSeparator(lastOutputChar, tok.value)) {
+            body += " ";
+          }
+
+          body += tok.value;
+          lastOutputChar = tok.value.slice(-1);
+        }
+
+        // 4. Junk code / opaque predicate aman (hanya di awal agar tidak merusak blok yang diakhiri 'return')
+        let junkPrefix = "";
+        if (optJunkCode.checked) {
+          const n1 = Math.floor(Math.random() * 900) + 100;
+          const n2 = Math.floor(Math.random() * 900) + 100;
+          junkPrefix = `if (${n1} + ${n2} == ${n1 + n2 + 1}) then local _j = "${Math.random().toString(36).slice(2)}" return end `;
+        }
+
+        const watermark = "--[[ OBFUSCATED BY ARULL STUDIO ]]\n";
+        return `${watermark}${stringHeader}${junkPrefix}${body.trim()}`;
+      }
+
+      // =========================================================
+      // DEOBFUSCATOR & BEAUTIFIER ENGINE
+      // =========================================================
+      function beautifyLua(code) {
+        const tokens = tokenizeLua(code);
+        let formatted = "";
+        let indent = 0;
+        const INDENT_STR = "  ";
+
+        const DEDENT_BEFORE = new Set(["end", "else", "elseif", "until"]);
+        const INDENT_AFTER = new Set(["then", "do", "repeat"]);
+
+        let lineEmpty = true;
+        let lastToken = null;
+        let inFunctionHeader = false;
+        let funcParenStartDepth = 0;
+        let parenDepth = 0;
+
+        function pushNewline() {
+          formatted = formatted.replace(/[ \t]+$/, "");
+          formatted += "\n" + INDENT_STR.repeat(Math.max(0, indent));
+          lineEmpty = true;
+        }
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (tok.type === "ws") continue;
+
+          if (tok.type === "comment") {
+            if (!lineEmpty) formatted += " ";
+            formatted += tok.value;
+            pushNewline();
+            continue;
+          }
+
+          if (tok.type === "punct") {
+            if (tok.value === "(") parenDepth++;
+            else if (tok.value === ")" && parenDepth > 0) parenDepth--;
+          }
+
+          if (tok.type === "keyword" && DEDENT_BEFORE.has(tok.value)) {
+            indent = Math.max(0, indent - 1);
+            if (!lineEmpty) {
+              pushNewline();
+            } else {
+              formatted = formatted.replace(/[ \t]+$/, "") + INDENT_STR.repeat(indent);
+            }
+          }
+
+          // Pisahkan statement baru dengan baris baru
+          if (
+            !lineEmpty &&
+            parenDepth === 0 &&
+            tok.type === "keyword" &&
+            ["local", "if", "for", "while", "repeat", "return"].includes(tok.value) &&
+            !(lastToken && lastToken.type === "keyword" && lastToken.value === "else")
+          ) {
+            pushNewline();
+          }
+
+          if (
+            !lineEmpty &&
+            parenDepth === 0 &&
+            tok.type === "keyword" &&
+            tok.value === "function" &&
+            !(lastToken && (lastToken.value === "local" || lastToken.value === "=" || lastToken.value === "," || lastToken.value === "("))
+          ) {
+            pushNewline();
+          }
+
+          // Spasi antar token
+          if (!lineEmpty && lastToken) {
+            const prevVal = lastToken.value;
+            const curVal = tok.value;
+            const noSpaceBefore = new Set([",", ";", ")", "]", "}", ".", ":", "("]);
+            const noSpaceAfter = new Set(["(", "[", "{", ".", ":"]);
+            const isCallParen = curVal === "(" && (lastToken.type === "ident" || prevVal === ")" || prevVal === "]");
+            const isIndexBracket = curVal === "[" && (lastToken.type === "ident" || prevVal === ")" || prevVal === "]");
+
+            if (isCallParen || isIndexBracket) {
+              // Tanpa spasi untuk pemanggilan fungsi print(...) atau indeks arr[1]
+            } else if (!noSpaceBefore.has(curVal) && !noSpaceAfter.has(prevVal)) {
+              formatted += " ";
+            }
+          }
+
+          formatted += tok.value;
+          lineEmpty = false;
+
+          if (tok.type === "keyword" && tok.value === "function") {
+            inFunctionHeader = true;
+            funcParenStartDepth = parenDepth;
+          }
+
+          if (inFunctionHeader && tok.type === "punct" && tok.value === ")" && parenDepth === funcParenStartDepth) {
+            inFunctionHeader = false;
+            indent++;
+            pushNewline();
+            lastToken = tok;
+            continue;
+          }
+
+          if (tok.type === "keyword" && INDENT_AFTER.has(tok.value)) {
+            indent++;
+            pushNewline();
+            lastToken = tok;
+            continue;
+          }
+
+          if (tok.type === "keyword" && tok.value === "else") {
+            indent++;
+            pushNewline();
+            lastToken = tok;
+            continue;
+          }
+
+          if (tok.type === "keyword" && tok.value === "end") {
+            const nextTok = nextSignificantToken(tokens, i + 1);
+            if (!nextTok || ![",", ")", "]", "}", ".", ":"].includes(nextTok.token.value)) {
+              pushNewline();
+            }
+          }
+
+          lastToken = tok;
+        }
+
+        return formatted.replace(/\n{3,}/g, "\n\n").trim();
+      }
+
+      function deobfuscateLua(source) {
+        let code = source;
+        let changesMade = 0;
+
+        // 1. Hapus watermark ARULL STUDIO
+        if (/--\[\[\s*OBFUSCATED BY ARULL STUDIO\s*\]\]/i.test(code)) {
+          code = code.replace(/--\[\[\s*OBFUSCATED BY ARULL STUDIO\s*\]\]\s*/gi, "");
+          changesMade++;
+        }
+
+        // 2. Dekripsi ARULL STUDIO XOR String Pool (_AS_K, _AS_P, _AS_S, _AS_STR)
+        const poolRegex =
+          /local\s+_AS_K\s*=\s*\{([0-9,\s]+)\}\s*local\s+_AS_P\s*=\s*\{([0-9,\s]*)\}\s*local\s+_AS_S\s*=\s*(\d+)[\s\S]*?local\s+function\s+_AS_STR[\s\S]*?return\s+s\s+end\s*/;
+        const poolMatch = code.match(poolRegex);
+        if (poolMatch) {
+          const xorKey = poolMatch[1].split(",").map((n) => parseInt(n.trim(), 10));
+          const pool = poolMatch[2].trim()
+            ? poolMatch[2].split(",").map((n) => parseInt(n.trim(), 10))
+            : [];
+          const seed = parseInt(poolMatch[3], 10);
+          const keyLen = xorKey.length;
+          const decoder = new TextDecoder("utf-8", { fatal: false });
+
+          code = code.replace(poolRegex, "");
+          code = code.replace(/_AS_STR\(\s*(\d+)\s*,\s*(\d+)\s*\)/g, function (_, oStr, lStr) {
+            const offset = parseInt(oStr, 10);
+            const length = parseInt(lStr, 10);
+            const bytes = new Uint8Array(length);
+            for (let i = 0; i < length; i++) {
+              const idx = offset + i;
+              const rolling = (xorKey[((idx - 1) % keyLen)] + idx * seed) % 256;
+              bytes[i] = (pool[idx - 1] ^ rolling) & 0xff;
+            }
+            const decodedText = decoder.decode(bytes);
+            changesMade++;
+            return toLuaStringLiteral(decodedText);
+          });
+        }
+
+        // 3. Bersihkan Junk Block khas ARULL STUDIO
+        const junkPrefixRegex = /if\s*\(\s*(\d+)\s*\+\s*(\d+)\s*==\s*(\d+)\s*\)\s*then\s*local\s+_j\s*=\s*"[^"]*"\s*return\s*end\s*/g;
+        code = code.replace(junkPrefixRegex, function (full, a, b, c) {
+          if (parseInt(a, 10) + parseInt(b, 10) !== parseInt(c, 10)) {
+            changesMade++;
+            return "";
+          }
+          return full;
+        });
+
+        const junkSuffixRegex = /\s*do\s*local\s+_z\s*=\s*\(\s*\d+\s*\*\s*2\s*\)\s*if\s+_z\s*<\s*0\s*then\s*while\s+true\s+do\s+end\s*end\s*end\s*$/g;
+        if (junkSuffixRegex.test(code)) {
+          code = code.replace(junkSuffixRegex, "");
+          changesMade++;
+        }
+
+        // 4. Dekode panggilan string.char(72, 101, 108, 108, 111)
+        code = code.replace(/string\.char\(\s*([0-9xXa-fA-F,\s]+)\s*\)/g, function (full, argsStr) {
+          const parts = argsStr.split(",").map((s) => s.trim()).filter(Boolean);
+          if (parts.length === 0) return full;
+          let decoded = "";
+          for (const p of parts) {
+            const val = Number(p);
+            if (!Number.isInteger(val) || val < 0 || val > 255) return full;
+            decoded += String.fromCharCode(val);
+          }
+          changesMade++;
+          return toLuaStringLiteral(decoded);
+        });
+
+        // 5. Normalisasi string escape (\104\101\108\108\111 / \x68\x65...)
+        const tokens = tokenizeLua(code);
+        let rebuilt = "";
+        for (const tok of tokens) {
+          if (tok.type === "string" && (tok.value.startsWith('"') || tok.value.startsWith("'"))) {
+            const parsed = parseLuaStringLiteral(tok.value);
+            const normalized = toLuaStringLiteral(parsed);
+            if (normalized !== tok.value) changesMade++;
+            rebuilt += normalized;
+          } else {
+            rebuilt += tok.value;
+          }
+        }
+
+        // 6. Rapikan indentasi kode (Beautify)
+        const beautified = beautifyLua(rebuilt);
+        return { code: beautified, changesMade };
+      }
+
+      // =========================================================
+      // BUTTON HANDLERS
+      // =========================================================
+      document.getElementById("btnObfuscate").addEventListener("click", function () {
+        const src = inputEl.value;
+        if (!src.trim()) {
+          setStatus("Masukkan atau unggah script terlebih dahulu sebelum Obfuscate.", "warn");
+          return;
+        }
+        try {
+          const result = obfuscateLua(src);
+          outputEl.value = result;
+          lastActionType = "obf";
+          updateStats();
+          setStatus("Obfuscate berhasil! Script siap dipakai di Roblox / Lua.", "ok");
+        } catch (err) {
+          setStatus("Terjadi kesalahan saat obfuscate: " + err.message, "err");
+        }
+      });
+
+      document.getElementById("btnDeobfuscate").addEventListener("click", function () {
+        const src = inputEl.value;
+        if (!src.trim()) {
+          setStatus("Masukkan atau unggah script terlebih dahulu sebelum Deobfuscate.", "warn");
+          return;
+        }
+        try {
+          const { code, changesMade } = deobfuscateLua(src);
+          outputEl.value = code;
+          lastActionType = "deobf";
+          updateStats();
+          if (changesMade > 0) {
+            setStatus(`Deobfuscate berhasil! (${changesMade} lapisan string/proteksi dipulihkan & dirapikan).`, "ok");
+          } else {
+            setStatus("Kode berhasil dirapikan (beautify).", "ok");
+          }
+        } catch (err) {
+          setStatus("Terjadi kesalahan saat deobfuscate: " + err.message, "err");
+        }
+      });
+
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
