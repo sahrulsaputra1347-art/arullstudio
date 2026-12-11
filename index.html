@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBFUSCATOR &amp; DEOBFUSCATOR — ARULL STUDIO V1</title>
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-surface: #0d1526;
+      --bg-surface-alt: #131e36;
+      --bg-editor: #060911;
+      --border: #1e2d4a;
+      --border-active: #38bdf8;
+      --text-main: #e6edf7;
+      --text-muted: #8fa1bf;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #67e8f9;
+      background-color: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.38);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .brand-desc {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn, .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active, .upload-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:hover, .upload-btn:hover {
+      border-color: var(--border-active);
+      background-color: #192847;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-deobf {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+    }
+
+    .btn-deobf:hover {
+      filter: brightness(1.07);
+    }
+
+    .upload-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #bfdbfe;
+    }
+
+    .upload-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 48px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .option-card {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #f8fafc;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-editor);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--border-active);
+    }
+
+    .status-box {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .status-box.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background-color: rgba(16, 185, 129, 0.1);
+      color: #6ee7b7;
+    }
+
+    .status-box.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background-color: rgba(245, 158, 11, 0.1);
+      color: #fcd34d;
+    }
+
+    .status-box.err {
+      border-color: rgba(239, 68, 68, 0.45);
+      background-color: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .editors-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .editors-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .editor-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .editor-card.drag-over {
+      border-color: var(--accent-cyan);
+      background-color: rgba(6, 182, 212, 0.08);
+    }
+
+    .editor-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .editor-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .editor-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    textarea.code-area {
+      width: 100%;
+      min-height: 370px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-editor);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+      tab-size: 4;
+      outline: none;
+    }
+
+    textarea.code-area:focus {
+      border-color: var(--border-active);
+    }
+
+    textarea.code-area.output-area {
+      background-color: var(--bg-editor);
+      border: 1px solid var(--border);
+      color: #6ee7b7;
+    }
+
+    textarea.code-area.output-area:focus {
+      border-color: var(--border-active);
+    }
+
+    .diag-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-editor);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header & Primary Controls -->
+    <section class="card top-header">
+      <div>
+        <h1 class="brand-title">
+          <span class="brand-tag">ARULL STUDIO</span>
+        </h1>
+        <p class="brand-desc">Selamat datang. nikmati fitur obfuscator &amp; deobfuscator secara gratis. NOTE: Untuk deobfuscator hanya bisa kebuka yang hasil nya dari obfuscator di sini!</p>
+      </div>
+
+      <div class="action-group">
+        <label class="upload-btn" title="Pilih file .luau, .lua, atau .txt">
+          <span>Upload File (.luau / .lua / .txt)</span>
+          <input type="file" id="fileInput" aria-label="Upload script file" />
+        </label>
+        <button type="button" class="btn" id="clearBtn">Bersihkan File</button>
+        <button type="button" class="btn btn-primary" id="obfBtn">Obfuscator Sekarang</button>
+        <button type="button" class="btn btn-deobf" id="deobfBtn">Deobfuscator Sekarang</button>
+      </div>
+    </section>
+
+    <!-- Obfuscation & Deobfuscation Configuration -->
+    <section class="card">
+      <div class="section-title">Konfigurasi Obfuskasi &amp; Deobfuskasi</div>
+      <div class="options-grid">
+        <div class="option-card" style="display: none;">
+          <label class="check-label">
+            <input type="checkbox" id="optBanner" checked />
+            <span>Banner ASCII Header</span>
+          </label>
+          <small class="option-hint">Menambahkan header ASCII ARULL STUDIO di bagian atas.</small>
+        </div>
+
+        <div class="option-card">
+          <label class="check-label">
+            <input type="checkbox" id="optStrings" checked />
+            <span>Enkripsi String Constant-Pool</span>
+          </label>
+          <small class="option-hint">Byte desimal \000 + dekoder runtime XOR murni dengan memoization cache aman.</small>
+        </div>
+
+        <div class="option-card">
+          <label class="check-label">
+            <input type="checkbox" id="optNumbers" />
+            <span>Obfuskasi Angka Aman</span>
+          </label>
+          <small class="option-hint">Opsional ekspresi berkurung (a+b) anti Malformed number dengan spasi terjaga.</small>
+        </div>
+
+        <div class="option-card">
+          <label class="check-label">
+            <input type="checkbox" id="optLocals" />
+            <span>Rename Variabel Lokal</span>
+          </label>
+          <small class="option-hint">Opsional, dimatikan default agar variabel pcall &amp; .Success aman tidak rusak.</small>
+        </div>
+
+        <div class="option-card">
+          <label class="check-label">
+            <input type="checkbox" id="optRestoreLocals" checked />
+            <span>Pulihkan Variabel Lokal (_v...)</span>
+          </label>
+          <small class="option-hint">Saat deobfuskasi, mengembalikan nama _v... menjadi nama lokal yang lebih mudah dibaca.</small>
+        </div>
+
+        <div class="option-card">
+          <label class="check-label">
+            <input type="checkbox" id="optWrapper" checked />
+            <span>Wrapper return(function(...)</span>
+          </label>
+          <small class="option-hint">Isolasi scope &amp; varargs (...) tanpa getfenv/setfenv.</small>
+        </div>
+
+        <div class="option-card">
+          <label class="field-label" for="optExt">Format File Unduhan</label>
+          <select id="optExt" class="field-select">
+            <option value=".luau" selected>.luau</option>
+            <option value=".lua">.lua</option>
+            <option value=".txt">.txt</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div id="statusBox" class="status-box"></div>
+
+    <!-- Input & Output Editors -->
+    <section class="editors-grid">
+      <div id="inputCard" class="card editor-card">
+        <div class="editor-head">
+          <span class="editor-title">Script Asli</span>
+          <span class="editor-meta" id="fileBadge"></span>
+        </div>
+        <textarea
+          id="inputEditor"
+          class="code-area"
+          spellcheck="false"
+          placeholder=""
+        ></textarea>
+        <div class="editor-meta" id="inputStats">0 karakter • 0 baris</div>
+      </div>
+
+      <div id="outputCard" class="card editor-card">
+        <div class="editor-head">
+          <span class="editor-title">Hasil Obfuscator / Deobfuscator</span>
+          <div class="action-group">
+            <button type="button" class="btn" id="checkBtn">Cek Sintaks &amp; String</button>
+            <button type="button" class="btn" id="copyBtn">Salin File</button>
+            <button type="button" class="btn" id="downloadBtn">Unduh File</button>
+          </div>
+        </div>
+        <textarea
+          id="outputEditor"
+          class="code-area output-area"
+          spellcheck="false"
+          readonly
+          placeholder=""
+        ></textarea>
+        <div class="editor-meta" id="outputStats">0 karakter • 0 baris</div>
+        <div id="diagBox" class="diag-box"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ui = {
+        fileInput: document.getElementById("fileInput"),
+        clearBtn: document.getElementById("clearBtn"),
+        obfBtn: document.getElementById("obfBtn"),
+        deobfBtn: document.getElementById("deobfBtn"),
+        checkBtn: document.getElementById("checkBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        optBanner: document.getElementById("optBanner"),
+        optStrings: document.getElementById("optStrings"),
+        optNumbers: document.getElementById("optNumbers"),
+        optLocals: document.getElementById("optLocals"),
+        optRestoreLocals: document.getElementById("optRestoreLocals"),
+        optWrapper: document.getElementById("optWrapper"),
+        optExt: document.getElementById("optExt"),
+        statusBox: document.getElementById("statusBox"),
+        inputCard: document.getElementById("inputCard"),
+        outputCard: document.getElementById("outputCard"),
+        inputEditor: document.getElementById("inputEditor"),
+        outputEditor: document.getElementById("outputEditor"),
+        fileBadge: document.getElementById("fileBadge"),
+        inputStats: document.getElementById("inputStats"),
+        outputStats: document.getElementById("outputStats"),
+        diagBox: document.getElementById("diagBox")
+      };
+
+      let baseFileName = "RobloxScript";
+      let lastActionMode = "obfuscate";
+
+      const STUDIO_AUTH_TAG = "ARULL_STUDIO_OBF_V1::LOCKED_PAYLOAD";
+      const STORAGE_PREFIX = "arull_obf_v1_record_";
+      const memoryVault = new Map();
+
+      const ARULL_BANNER_2_LINES = [
+        "   █████╗ ██████╗ ██╗   ██╗██╗     ██╗     ",
+        "  ██╔══██╗██╔══██╗██║   ██║██║     ██║     ",
+        "  ███████║██████╔╝██║   ██║██║     ██║     ",
+        "  ██╔══██║██╔══██╗██║   ██║██║     ██║     ",
+        "  ██║  ██║██║  ██║╚██████╔╝███████╗███████╗",
+        "  ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝",
+        "",
+        "  ███████╗████████╗██╗   ██╗██████╗ ██╗ ██████╗ ",
+        "  ██╔════╝╚══██╔══╝██║   ██║██╔══██╗██║██╔═══██╗",
+        "  ███████╗   ██║   ██║   ██║██║  ██║██║██║   ██║",
+        "  ╚════██║   ██║   ██║   ██║██║  ██║██║██║   ██║",
+        "  ███████║   ██║   ╚██████╔╝██████╔╝██║╚██████╔╝",
+        "  ╚══════╝   ╚═╝    ╚═════╝ ╚═════╝ ╚╝ ╚═════╝ "
+      ].join("\n");
+
+      const PROTECTED_IDENTIFIERS = new Set([
+        "game", "workspace", "script", "shared", "_G", "_VERSION", "Enum", "plugin",
+        "Instance", "Vector2", "Vector3", "CFrame", "UDim", "UDim2", "Color3", "BrickColor",
+        "TweenInfo", "Ray", "RaycastParams", "Region3", "NumberRange", "NumberSequence",
+        "NumberSequenceKeypoint", "ColorSequence", "ColorSequenceKeypoint", "Rect", "Random",
+        "task", "coroutine", "pcall", "xpcall", "select", "unpack", "require", "typeof", "type",
+        "tostring", "tonumber", "next", "pairs", "ipairs", "assert", "error", "warn", "print",
+        "rawget", "rawset", "rawequal", "rawlen", "setmetatable", "getmetatable",
+        "math", "string", "table", "bit32", "os", "debug", "utf8", "buffer", "vector",
+        "Players", "Workspace", "ReplicatedStorage", "ReplicatedFirst", "ServerScriptService",
+        "ServerStorage", "StarterGui", "StarterPack", "StarterPlayer", "StarterPlayerScripts",
+        "StarterCharacterScripts", "Lighting", "SoundService", "TweenService", "RunService",
+        "UserInputService", "ContextActionService", "GuiService", "Debris", "CollectionService",
+        "PathfindingService", "MarketplaceService", "DataStoreService", "MessagingService",
+        "HttpService", "TeleportService", "BadgeService", "GroupService", "Teams", "Chat",
+        "LocalizationService", "TestService", "SocialService", "PolicyService", "ProximityPromptService",
+        "Success", "StatusCode", "StatusMessage", "Body",
+        "number", "boolean", "any", "unknown", "never", "void", "thread",
+        "self", "true", "false", "nil", "and", "or", "not", "if", "then", "elseif", "else",
+        "for", "in", "while", "do", "repeat", "until", "function", "local", "return", "break",
+        "continue", "end", "export"
+      ]);
+
+      function setStatus(level, message) {
+        ui.statusBox.className = "status-box" + (level ? " " + level : "");
+        ui.statusBox.textContent = message;
+      }
+
+      function refreshStats() {
+        const inVal = ui.inputEditor.value || "";
+        const outVal = ui.outputEditor.value || "";
+        const inLines = inVal ? inVal.split(/\r?\n/).length : 0;
+        const outLines = outVal ? outVal.split(/\r?\n/).length : 0;
+        ui.inputStats.textContent = `${inVal.length.toLocaleString("id-ID")} karakter • ${inLines} baris`;
+        ui.outputStats.textContent = `${outVal.length.toLocaleString("id-ID")} karakter • ${outLines} baris`;
+      }
+
+      function encodeUtf8Bytes(str) {
+        const bytes = [];
+        for (let i = 0; i < str.length; i++) {
+          const code = str.charCodeAt(i);
+          if (code <= 0x7f) {
+            bytes.push(code);
+          } else if (code <= 0x7ff) {
+            bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+          } else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+            const low = str.charCodeAt(i + 1);
+            if (low >= 0xdc00 && low <= 0xdfff) {
+              const cp = 0x10000 + (((code - 0xd800) << 10) | (low - 0xdc00));
+              i++;
+              bytes.push(
+                0xf0 | (cp >> 18),
+                0x80 | ((cp >> 12) & 0x3f),
+                0x80 | ((cp >> 6) & 0x3f),
+                0x80 | (cp & 0x3f)
+              );
+            } else {
+              bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+            }
+          } else {
+            bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+          }
+        }
+        return bytes;
+      }
+
+      function pushCodePointUtf8(bytes, cp) {
+        if (cp <= 0x7f) {
+          bytes.push(cp);
+        } else if (cp <= 0x7ff) {
+          bytes.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+        } else if (cp <= 0xffff) {
+          bytes.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+        } else {
+          bytes.push(
+            0xf0 | (cp >> 18),
+            0x80 | ((cp >> 12) & 0x3f),
+            0x80 | ((cp >> 6) & 0x3f),
+            0x80 | (cp & 0x3f)
+          );
+        }
+      }
+
+      function decodeUtf8Bytes(bytes) {
+        try {
+          return new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(bytes));
+        } catch (_) {
+          return bytes.map((x) => String.fromCharCode(x)).join("");
+        }
+      }
+
+      function computeChecksumHex(str) {
+        const bytes = encodeUtf8Bytes(str);
+        let h1 = 0x811c9dc5;
+        let h2 = 0x01000193;
+        for (let i = 0; i < bytes.length; i++) {
+          h1 ^= bytes[i];
+          h1 = Math.imul(h1, 0x01000193) >>> 0;
+          h2 = ((h2 + bytes[i] * (i + 7)) ^ (h1 >>> 5)) >>> 0;
+        }
+        return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+      }
+
+      function xorBytesWithSalt(bytes, saltSeed) {
+        const keyBytes = encodeUtf8Bytes(STUDIO_AUTH_TAG + "::" + saltSeed);
+        return bytes.map((b, idx) => {
+          const k1 = keyBytes[idx % keyBytes.length];
+          const k2 = (saltSeed + idx * 13) & 0xff;
+          return (b ^ k1 ^ (k2 & 0x7f)) & 0xff;
+        });
+      }
+
+      function bytesToDecimalEscapes(bytes) {
+        return bytes.map((b) => "\\" + String(b & 0xff).padStart(3, "0")).join("");
+      }
+
+      function decimalEscapesToBytes(escText) {
+        const bytes = [];
+        const re = /\\(\d{1,3})/g;
+        let match;
+        while ((match = re.exec(escText)) !== null) {
+          bytes.push(parseInt(match[1], 10) & 0xff);
+        }
+        return bytes;
+      }
+
+      function persistWebsiteRecord(obfOutput, originalSource, meta) {
+        const hash = computeChecksumHex(obfOutput);
+        const saltSeed = ((meta.keyByte || 37) * 31 + originalSource.length) % 251 + 1;
+        const plainBytes = encodeUtf8Bytes(originalSource);
+        const cipherBytes = xorBytesWithSalt(plainBytes, saltSeed);
+
+        const record = {
+          v: 1,
+          tag: STUDIO_AUTH_TAG,
+          hash,
+          saltSeed,
+          cipherEscapes: bytesToDecimalEscapes(cipherBytes),
+          stringCount: meta.stringCount || 0,
+          renamedCount: meta.renamedCount || 0,
+          savedAt: Date.now()
+        };
+
+        memoryVault.set(hash, record);
+
+        try {
+          if (typeof localStorage !== "undefined") {
+            localStorage.setItem(STORAGE_PREFIX + hash, JSON.stringify(record));
+          }
+        } catch (_) {
+          try {
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
+            }
+            keys.slice(0, Math.max(1, Math.floor(keys.length / 2))).forEach((k) => localStorage.removeItem(k));
+            localStorage.setItem(STORAGE_PREFIX + hash, JSON.stringify(record));
+          } catch (_) {
+            // Tetap aman di memoryVault
+          }
+        }
+      }
+
+      function findWebsiteRecord(normalizedObfSource) {
+        const hash = computeChecksumHex(normalizedObfSource);
+        if (memoryVault.has(hash)) {
+          return memoryVault.get(hash);
+        }
+        try {
+          if (typeof localStorage !== "undefined") {
+            const raw = localStorage.getItem(STORAGE_PREFIX + hash);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.tag === STUDIO_AUTH_TAG && parsed.hash === hash && typeof parsed.cipherEscapes === "string") {
+                memoryVault.set(hash, parsed);
+                return parsed;
+              }
+            }
+          }
+        } catch (_) {
+          // Abaikan error storage
+        }
+        return null;
+      }
+
+      function decodeDecimalEscaped(rawEscapes, keyByte) {
+        const bytes = [];
+        const re = /\\(\d{1,3})/g;
+        let match;
+        while ((match = re.exec(rawEscapes)) !== null) {
+          bytes.push(parseInt(match[1], 10) & 0xff);
+        }
+        const plain = bytes.map((b, idx) => (b ^ ((keyByte + idx) % 128)) & 0xff);
+        return decodeUtf8Bytes(plain);
+      }
+
+      function tokenizeLuaLuau(source) {
+        const tokens = [];
+        let i = 0;
+        const len = source.length;
+
+        function readTokenRange(startIdx, stopAtBrace) {
+          let cursor = startIdx;
+          let braceDepth = stopAtBrace ? 1 : 0;
+
+          while (cursor < len) {
+            if (stopAtBrace) {
+              if (source[cursor] === "{") {
+                braceDepth++;
+                tokens.push({ type: "punct", value: "{" });
+                cursor++;
+                continue;
+              }
+              if (source[cursor] === "}") {
+                braceDepth--;
+                if (braceDepth === 0) {
+                  return cursor;
+                }
+                tokens.push({ type: "punct", value: "}" });
+                cursor++;
+                continue;
+              }
+            }
+
+            if (source[cursor] === "-" && source[cursor + 1] === "-") {
+              const longCmt = source.slice(cursor + 2).match(/^\[(=*)\[/);
+              if (longCmt) {
+                const eq = longCmt[1];
+                const closeSeq = "]" + eq + "]";
+                const endIdx = source.indexOf(closeSeq, cursor + 4 + eq.length);
+                if (endIdx !== -1) {
+                  tokens.push({ type: "comment", value: source.slice(cursor, endIdx + closeSeq.length) });
+                  cursor = endIdx + closeSeq.length;
+                  continue;
+                }
+              }
+              const eol = source.indexOf("\n", cursor);
+              if (eol === -1) {
+                tokens.push({ type: "comment", value: source.slice(cursor) });
+                return len;
+              }
+              tokens.push({ type: "comment", value: source.slice(cursor, eol) });
+              cursor = eol;
+              continue;
+            }
+
+            const prevCh = cursor > 0 ? source[cursor - 1] : "";
+            const longStr = source.slice(cursor).match(/^\[(=*)\[/);
+            if (longStr && !/[A-Za-z0-9_)\]]/.test(prevCh)) {
+              const eq = longStr[1];
+              const closeSeq = "]" + eq + "]";
+              const endIdx = source.indexOf(closeSeq, cursor + 2 + eq.length);
+              if (endIdx !== -1) {
+                let body = source.slice(cursor + 2 + eq.length, endIdx);
+                if (body.startsWith("\r\n")) body = body.slice(2);
+                else if (body.startsWith("\n")) body = body.slice(1);
+                tokens.push({
+                  type: "string",
+                  value: source.slice(cursor, endIdx + closeSeq.length),
+                  rawBytes: encodeUtf8Bytes(body)
+                });
+                cursor = endIdx + closeSeq.length;
+                continue;
+              }
+            }
+
+            if (source[cursor] === "`") {
+              let j = cursor + 1;
+              let chunkStart = cursor;
+              while (j < len) {
+                const ch = source[j];
+                if (ch === "\\") {
+                  j += 2;
+                  continue;
+                }
+                if (ch === "`") {
+                  tokens.push({ type: "interp_text", value: source.slice(chunkStart, j + 1) });
+                  j++;
+                  break;
+                }
+                if (ch === "{") {
+                  tokens.push({ type: "interp_text", value: source.slice(chunkStart, j + 1) });
+                  const closeBracePos = readTokenRange(j + 1, true);
+                  if (closeBracePos < len && source[closeBracePos] === "}") {
+                    chunkStart = closeBracePos;
+                    j = closeBracePos + 1;
+                    continue;
+                  } else {
+                    j = closeBracePos;
+                    chunkStart = j;
+                    break;
+                  }
+                }
+                j++;
+              }
+              cursor = j;
+              continue;
+            }
+
+            if (source[cursor] === "'" || source[cursor] === '"') {
+              const quote = source[cursor];
+              let j = cursor + 1;
+              const rawBytes = [];
+              let valid = true;
+
+              while (j < len) {
+                const ch = source[j];
+                if (ch === quote) break;
+                if (ch === "\n" || ch === "\r") {
+                  valid = false;
+                  break;
+                }
+                if (ch === "\\") {
+                  j++;
+                  if (j >= len) { valid = false; break; }
+                  const esc = source[j];
+                  if (esc === "n") rawBytes.push(10);
+                  else if (esc === "r") rawBytes.push(13);
+                  else if (esc === "t") rawBytes.push(9);
+                  else if (esc === "a") rawBytes.push(7);
+                  else if (esc === "b") rawBytes.push(8);
+                  else if (esc === "f") rawBytes.push(12);
+                  else if (esc === "v") rawBytes.push(11);
+                  else if (esc === "\\") rawBytes.push(92);
+                  else if (esc === "'") rawBytes.push(39);
+                  else if (esc === '"') rawBytes.push(34);
+                  else if (esc === "z") {
+                    while (j + 1 < len && /\s/.test(source[j + 1])) j++;
+                  } else if (esc === "x") {
+                    const hex = source.slice(j + 1, j + 3);
+                    if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+                      rawBytes.push(parseInt(hex, 16) & 0xff);
+                      j += 2;
+                    } else { valid = false; break; }
+                  } else if (esc === "u" && source[j + 1] === "{") {
+                    const closeBrace = source.indexOf("}", j + 2);
+                    if (closeBrace !== -1) {
+                      const hexCp = source.slice(j + 2, closeBrace);
+                      if (/^[0-9a-fA-F]+$/.test(hexCp)) {
+                        pushCodePointUtf8(rawBytes, parseInt(hexCp, 16));
+                        j = closeBrace;
+                      } else { valid = false; break; }
+                    } else { valid = false; break; }
+                  } else if (/\d/.test(esc)) {
+                    let numBuf = esc;
+                    for (let k = 1; k <= 2 && j + k < len && /\d/.test(source[j + k]); k++) {
+                      numBuf += source[j + k];
+                    }
+                    const val = parseInt(numBuf, 10);
+                    if (val > 255) { valid = false; break; }
+                    rawBytes.push(val & 0xff);
+                    j += numBuf.length - 1;
+                  } else {
+                    encodeUtf8Bytes(esc).forEach((b) => rawBytes.push(b));
+                  }
+                  j++;
+                } else {
+                  const cp = source.codePointAt(j);
+                  pushCodePointUtf8(rawBytes, cp);
+                  j += cp > 0xffff ? 2 : 1;
+                }
+              }
+
+              if (valid && j < len && source[j] === quote) {
+                tokens.push({
+                  type: "string",
+                  value: source.slice(cursor, j + 1),
+                  rawBytes
+                });
+                cursor = j + 1;
+                continue;
+              }
+            }
+
+            if (/\d/.test(source[cursor]) || (source[cursor] === "." && cursor + 1 < len && /\d/.test(source[cursor + 1]))) {
+              let j = cursor;
+              if (source[j] === "0" && j + 1 < len && (source[j + 1] === "x" || source[j + 1] === "X")) {
+                j += 2;
+                while (j < len && /[0-9a-fA-F_]/.test(source[j])) j++;
+              } else if (source[j] === "0" && j + 1 < len && (source[j + 1] === "b" || source[j + 1] === "B")) {
+                j += 2;
+                while (j < len && /[01_]/.test(source[j])) j++;
+              } else {
+                while (j < len && /[\d_]/.test(source[j])) j++;
+                if (j < len && source[j] === "." && source[j + 1] !== ".") {
+                  j++;
+                  while (j < len && /[\d_]/.test(source[j])) j++;
+                }
+                if (j < len && (source[j] === "e" || source[j] === "E")) {
+                  const expStart = j;
+                  j++;
+                  if (j < len && (source[j] === "+" || source[j] === "-")) j++;
+                  if (j < len && /\d/.test(source[j])) {
+                    while (j < len && /[\d_]/.test(source[j])) j++;
+                  } else {
+                    j = expStart;
+                  }
+                }
+              }
+              tokens.push({ type: "number", value: source.slice(cursor, j) });
+              cursor = j;
+              continue;
+            }
+
+            if (/[A-Za-z_]/.test(source[cursor])) {
+              let j = cursor + 1;
+              while (j < len && /[A-Za-z0-9_]/.test(source[j])) j++;
+              tokens.push({ type: "ident", value: source.slice(cursor, j) });
+              cursor = j;
+              continue;
+            }
+
+            if (source.slice(cursor, cursor + 3) === "...") {
+              tokens.push({ type: "punct", value: "..." });
+              cursor += 3;
+              continue;
+            }
+            if (source.slice(cursor, cursor + 2) === "..") {
+              tokens.push({ type: "punct", value: ".." });
+              cursor += 2;
+              continue;
+            }
+
+            if (/\s/.test(source[cursor])) {
+              let j = cursor + 1;
+              while (j < len && /\s/.test(source[j])) j++;
+              tokens.push({ type: "ws", value: source.slice(cursor, j) });
+              cursor = j;
+              continue;
+            }
+
+            tokens.push({ type: "punct", value: source[cursor] });
+            cursor++;
+          }
+
+          return cursor;
+        }
+
+        readTokenRange(0, false);
+        return tokens;
+      }
+
+      function buildSafeNumberExpr(rawNum) {
+        const cleaned = rawNum.replace(/_/g, "");
+        if (!/^\d+$/.test(cleaned)) return rawNum;
+        const val = Number(cleaned);
+        if (!Number.isSafeInteger(val) || val < 0 || val > 1000000000) return rawNum;
+        if (val === 0) return "(0)";
+        if (val === 1) {
+          const offset = Math.floor(Math.random() * 250) + 10;
+          return `(${offset + 1}-${offset})`;
+        }
+        if (val > 5 && Math.random() < 0.45) {
+          const delta = Math.floor(Math.random() * Math.min(val - 1, 500)) + 1;
+          return `(${val + delta}-${delta})`;
+        }
+        const a = Math.floor(Math.random() * val);
+        const b = val - a;
+        return `(${a}+${b})`;
+      }
+
+      function makeUniqueLocalName(usedNames) {
+        const alphabet = "abcdefghijklmnopqrstuvwxyz";
+        let idx = 0;
+        while (true) {
+          let candidate = "_v";
+          let num = idx++;
+          do {
+            candidate += alphabet[num % alphabet.length];
+            num = Math.floor(num / alphabet.length);
+          } while (num > 0);
+          if (!usedNames.has(candidate) && !PROTECTED_IDENTIFIERS.has(candidate)) {
+            usedNames.add(candidate);
+            return candidate;
+          }
+        }
+      }
+
+      function collectSafeLocals(tokens, usedNames) {
+        const renameMap = new Map();
+        const sig = tokens.filter((t) => t.type !== "ws" && t.type !== "comment");
+
+        for (let i = 0; i < sig.length; i++) {
+          if (sig[i].type === "ident" && sig[i].value === "local") {
+            const t1 = sig[i + 1];
+            const t2 = sig[i + 2];
+
+            if (t1 && t1.type === "ident" && t1.value === "function" && t2 && t2.type === "ident") {
+              const fnName = t2.value;
+              if (!PROTECTED_IDENTIFIERS.has(fnName) && !renameMap.has(fnName)) {
+                renameMap.set(fnName, makeUniqueLocalName(usedNames));
+              }
+              continue;
+            }
+
+            let k = i + 1;
+            let inType = false;
+            let typeDepth = 0;
+            while (k < sig.length) {
+              const tk = sig[k];
+              if (tk.type === "punct" && tk.value === "=" && typeDepth === 0) break;
+              if (tk.type === "punct" && tk.value === ":" && typeDepth === 0) {
+                inType = true;
+                k++;
+                continue;
+              }
+              if (inType) {
+                if (tk.type === "punct" && (tk.value === "(" || tk.value === "{" || tk.value === "[" || tk.value === "<")) {
+                  typeDepth++;
+                  k++;
+                  continue;
+                }
+                if (tk.type === "punct" && (tk.value === ")" || tk.value === "}" || tk.value === "]" || tk.value === ">")) {
+                  if (typeDepth > 0) typeDepth--;
+                  k++;
+                  continue;
+                }
+                if (tk.type === "punct" && tk.value === "," && typeDepth === 0) {
+                  inType = false;
+                  k++;
+                  continue;
+                }
+                if (typeDepth === 0 && tk.type === "ident" && PROTECTED_IDENTIFIERS.has(tk.value) &&
+                    ["local", "if", "for", "while", "repeat", "return", "function", "do", "end"].includes(tk.value)) {
+                  break;
+                }
+                k++;
+                continue;
+              }
+
+              if (tk.type === "punct" && tk.value === ",") {
+                k++;
+                continue;
+              }
+              if (tk.type === "ident" && !PROTECTED_IDENTIFIERS.has(tk.value) && tk.value !== "local") {
+                if (!renameMap.has(tk.value)) {
+                  renameMap.set(tk.value, makeUniqueLocalName(usedNames));
+                }
+                k++;
+                continue;
+              }
+              break;
+            }
+          }
+        }
+
+        return renameMap;
+      }
+
+      function obfuscateLuaLuau(sourceCode, opts) {
+        const normalizedSource = sourceCode.replace(/\r\n/g, "\n");
+        const tokens = tokenizeLuaLuau(normalizedSource);
+        const keyByte = ((Math.floor(Math.random() * 80) + 17) & 0x7f) || 37;
+        const stringPool = [];
+        const stringIndexMap = new Map();
+
+        const usedNames = new Set([
+          "_C", "_K", "_M", "_D", "_i", "_c", "_s", "_o", "_p", "_b", "_m", "_x", "_bit", "_a", "_c2", "_r"
+        ]);
+        for (const t of tokens) {
+          if (t.type === "ident") usedNames.add(t.value);
+        }
+
+        const localRenameMap = opts.renameLocals ? collectSafeLocals(tokens, usedNames) : new Map();
+
+        const prevSigArr = new Array(tokens.length).fill(null);
+        const nextSigArr = new Array(tokens.length).fill(null);
+        let prevSig = null;
+        for (let i = 0; i < tokens.length; i++) {
+          prevSigArr[i] = prevSig;
+          if (tokens[i].type !== "ws" && tokens[i].type !== "comment") {
+            prevSig = tokens[i];
+          }
+        }
+        let nextSig = null;
+        for (let i = tokens.length - 1; i >= 0; i--) {
+          nextSigArr[i] = nextSig;
+          if (tokens[i].type !== "ws" && tokens[i].type !== "comment") {
+            nextSig = tokens[i];
+          }
+        }
+
+        const outTokens = [];
+        let totalEncryptedRefs = 0;
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          const pSig = prevSigArr[i];
+          const nSig = nextSigArr[i];
+
+          if (tok.type === "comment") continue;
+
+          if (tok.type === "string" && opts.encryptStrings) {
+            const rawBytes = tok.rawBytes || [];
+            const escapedCipher = rawBytes
+              .map((b, idx) => {
+                const mask = (keyByte + idx) % 128;
+                const xored = (b ^ mask) & 0xff;
+                return "\\" + String(xored).padStart(3, "0");
+              })
+              .join("");
+
+            let poolIdx = stringIndexMap.get(escapedCipher);
+            if (!poolIdx) {
+              stringPool.push(escapedCipher);
+              poolIdx = stringPool.length;
+              stringIndexMap.set(escapedCipher, poolIdx);
+            }
+            totalEncryptedRefs++;
+            outTokens.push(`(_D(${poolIdx}))`);
+            continue;
+          }
+
+          if (tok.type === "number" && opts.encryptNumbers) {
+            if (pSig && pSig.type === "punct" && (pSig.value === "." || pSig.value === ":")) {
+              outTokens.push(tok.value);
+              continue;
+            }
+            outTokens.push(buildSafeNumberExpr(tok.value));
+            continue;
+          }
+
+          if (tok.type === "ident" && opts.renameLocals) {
+            const isMemberOrMethod = pSig && pSig.type === "punct" && (pSig.value === "." || pSig.value === ":");
+            const isTableKey = nSig && nSig.type === "punct" && nSig.value === "=" && pSig && pSig.type === "punct" && (pSig.value === "{" || pSig.value === ",");
+            if (!isMemberOrMethod && !isTableKey && localRenameMap.has(tok.value)) {
+              outTokens.push(localRenameMap.get(tok.value));
+              continue;
+            }
+          }
+
+          outTokens.push(tok.value);
+        }
+
+        let bodyText = "";
+        for (let i = 0; i < outTokens.length; i++) {
+          const chunk = outTokens[i];
+          if (!chunk) continue;
+
+          if (/^\s+$/.test(chunk)) {
+            if (!bodyText.endsWith(" ") && !bodyText.endsWith("\n")) {
+              bodyText += " ";
+            }
+            continue;
+          }
+
+          const lastChar = bodyText.slice(-1);
+          const firstChar = chunk[0];
+          const needSpace =
+            (/[A-Za-z0-9_)]/.test(lastChar) && /[A-Za-z0-9_(]/.test(firstChar) && !(lastChar === ")" && firstChar === "(")) ||
+            (/\d/.test(lastChar) && firstChar === ".") ||
+            (lastChar === "." && /^\d/.test(firstChar)) ||
+            (lastChar === "-" && firstChar === "-") ||
+            (lastChar === "." && firstChar === ".");
+
+          if (needSpace) {
+            bodyText += " ";
+          }
+          bodyText += chunk;
+        }
+
+        bodyText = bodyText
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0)
+          .join("\n");
+
+        const segments = [];
+        if (opts.banner) {
+          segments.push(`--[[\n${ARULL_BANNER_2_LINES}\n]]--`);
+        }
+
+        const decoderSection = stringPool.length > 0
+          ? [
+              `local _C={${stringPool.map((s) => `"${s}"`).join(",")}}`,
+              `local _K=(${keyByte})`,
+              `local _M={}`,
+              `local function _D(_i) local _c=_M[_i] if _c~=nil then return _c end local _s=_C[_i] if type(_s)~="string"then return _s end local _o={} for _p=1,#_s do local _b=string.byte(_s,_p) local _m=(_K+(_p-1))%128 local _x=0 local _bit=1 local _a=_b local _c2=_m while _a>0 or _c2>0 do if (_a%2)~=(_c2%2)then _x=_x+_bit end _a=math.floor(_a/2) _c2=math.floor(_c2/2) _bit=_bit*2 end _o[_p]=string.char(_x) end local _r=table.concat(_o) _M[_i]=_r return _r end`
+            ].join("\n")
+          : "";
+
+        const coreCode = decoderSection ? `${decoderSection}\n${bodyText}` : bodyText;
+
+        if (opts.wrapper) {
+          segments.push(`return(function(...)\n${coreCode}\nend)(...)`);
+        } else {
+          segments.push(coreCode);
+        }
+
+        const finalOutput = segments.join("\n");
+
+        persistWebsiteRecord(finalOutput, normalizedSource, {
+          keyByte,
+          stringCount: totalEncryptedRefs,
+          renamedCount: localRenameMap.size
+        });
+
+        return {
+          output: finalOutput,
+          encryptedStrings: totalEncryptedRefs,
+          renamedLocals: localRenameMap.size
+        };
+      }
+
+      function restoreGeneratedLocals(code) {
+        const tokens = tokenizeLuaLuau(code);
+        const reserved = new Set(PROTECTED_IDENTIFIERS);
+        for (const t of tokens) {
+          if (t.type === "ident" && !/^_v[a-z]+$/i.test(t.value)) {
+            reserved.add(t.value);
+          }
+        }
+
+        const vIdents = [];
+        for (const t of tokens) {
+          if (t.type === "ident" && /^_v[a-z]+$/i.test(t.value) && !vIdents.includes(t.value)) {
+            vIdents.push(t.value);
+          }
+        }
+
+        if (vIdents.length === 0) {
+          return { text: code, restoredCount: 0 };
+        }
+
+        const mapping = new Map();
+        let fnCounter = 1;
+        let varCounter = 1;
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (tok.type === "ident" && /^_v[a-z]+$/i.test(tok.value) && !mapping.has(tok.value)) {
+            let nextNonWs = null;
+            for (let j = i + 1; j < tokens.length; j++) {
+              if (tokens[j].type !== "ws" && tokens[j].type !== "comment") {
+                nextNonWs = tokens[j];
+                break;
+              }
+            }
+
+            let baseName = nextNonWs && nextNonWs.type === "punct" && nextNonWs.value === "("
+              ? `fn_${fnCounter++}`
+              : `var_${varCounter++}`;
+
+            while (reserved.has(baseName)) {
+              baseName = nextNonWs && nextNonWs.type === "punct" && nextNonWs.value === "("
+                ? `fn_${fnCounter++}`
+                : `var_${varCounter++}`;
+            }
+
+            reserved.add(baseName);
+            mapping.set(tok.value, baseName);
+          }
+        }
+
+        const out = tokens.map((tok) => {
+          if (tok.type === "ident" && mapping.has(tok.value)) {
+            return mapping.get(tok.value);
+          }
+          return tok.value;
+        }).join("");
+
+        return { text: out, restoredCount: mapping.size };
+      }
+
+      function simplifySafeNumberExpressions(code) {
+        let simplifiedCount = 0;
+        const exprRe = /\(\s*(\d+)\s*([+-])\s*(\d+)\s*\)/g;
+        const out = code.replace(exprRe, (match, aStr, op, bStr) => {
+          const a = Number(aStr);
+          const b = Number(bStr);
+          if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b)) return match;
+          const val = op === "+" ? a + b : a - b;
+          if (!Number.isSafeInteger(val) || val < 0) return match;
+          simplifiedCount++;
+          return String(val);
+        });
+        return { text: out, simplifiedCount };
+      }
+
+      function decodeArullObfuscatedFallback(normalizedSource, opts) {
+        const hasDecoder =
+          /local\s+_C\s*=\s*\{[\s\S]*?\}/.test(normalizedSource) &&
+          /local\s+_K\s*=\s*\(\s*\d+\s*\)/.test(normalizedSource) &&
+          /function\s+_D\s*\(\s*_i\s*\)/.test(normalizedSource);
+
+        if (!hasDecoder) {
+          throw new Error(
+            "Bukan hasil obfuscator website ini. Deobfuscator hanya menerima hasil yang di-obfuscate dari website ini."
+          );
+        }
+
+        const kMatch = normalizedSource.match(/local\s+_K\s*=\s*\(\s*(\d+)\s*\)/);
+        const keyByte = kMatch ? parseInt(kMatch[1], 10) : 37;
+
+        const cMatch = normalizedSource.match(/local\s+_C\s*=\s*\{([\s\S]*?)\}\s*local\s+_K\s*=/);
+        const poolMap = new Map();
+        let decodedStringsCount = 0;
+
+        if (cMatch) {
+          const itemRe = /"((?:\\.|[^"\\])*)"/g;
+          let m;
+          let idx = 1;
+          while ((m = itemRe.exec(cMatch[1])) !== null) {
+            poolMap.set(idx, decodeDecimalEscaped(m[1], keyByte));
+            decodedStringsCount++;
+            idx++;
+          }
+        }
+
+        let working = normalizedSource
+          .replace(/--\[(=*)\[[\s\S]*?\]\1\]--?/g, "")
+          .replace(/^return\s*\(\s*function\s*\(\.\.\.\)\s*\n?/, "")
+          .replace(/\n?\s*end\s*\)\s*\(\.\.\.\)\s*$/, "");
+
+        working = working.replace(
+          /local\s+_C=\{[\s\S]*?\}\s*\nlocal\s+_K=\(\d+\)\s*\n(?:local\s+_M=\{\}\s*\n)?local\s+function\s+_D\(_i\)[^\n]*\n?/,
+          ""
+        );
+
+        const callRe = /\(\s*_D\(\s*(\d+)\s*\)\s*\)|_D\(\s*(\d+)\s*\)/g;
+        working = working.replace(callRe, (fullMatch, id1, id2) => {
+          const id = parseInt(id1 || id2, 10);
+          if (!poolMap.has(id)) return fullMatch;
+          const rawStr = poolMap.get(id);
+          return JSON.stringify(rawStr);
+        });
+
+        let simplifiedNumbers = 0;
+        const numRes = simplifySafeNumberExpressions(working);
+        working = numRes.text;
+        simplifiedNumbers = numRes.simplifiedCount;
+
+        working = working
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0)
+          .join("\n");
+
+        let restoredLocalsCount = 0;
+        if (opts && opts.restoreLocals) {
+          const locRes = restoreGeneratedLocals(working);
+          working = locRes.text;
+          restoredLocalsCount = locRes.restoredCount;
+        }
+
+        return {
+          output: working,
+          decodedStrings: decodedStringsCount,
+          simplifiedNumbers,
+          restoredLocals: restoredLocalsCount,
+          exactOriginal: false
+        };
+      }
+
+      function deobfuscateLuaLuau(sourceCode, opts) {
+        const normalizedSource = sourceCode.replace(/\r\n/g, "\n").trim();
+        if (!normalizedSource) {
+          throw new Error("Script kosong.");
+        }
+
+        const record = findWebsiteRecord(normalizedSource);
+        if (record) {
+          const cipherBytes = decimalEscapesToBytes(record.cipherEscapes);
+          const plainBytes = xorBytesWithSalt(cipherBytes, record.saltSeed);
+          let restoredOriginal = decodeUtf8Bytes(plainBytes);
+
+          if (computeChecksumHex(restoredOriginal) === undefined && typeof restoredOriginal !== "string") {
+            throw new Error("Data hasil obfuscator tidak valid.");
+          }
+
+          let restoredLocalsCount = 0;
+          if (opts && opts.restoreLocals) {
+            const locRes = restoreGeneratedLocals(restoredOriginal);
+            restoredOriginal = locRes.text;
+            restoredLocalsCount = locRes.restoredCount;
+          }
+
+          return {
+            output: restoredOriginal,
+            decodedStrings: record.stringCount || 0,
+            simplifiedNumbers: 0,
+            restoredLocals: restoredLocalsCount,
+            exactOriginal: true
+          };
+        }
+
+        return decodeArullObfuscatedFallback(normalizedSource, opts);
+      }
+
+      function checkSyntaxAndStrings(code) {
+        const problems = [];
+        const kMatch = code.match(/local _K=\((\d+)\)/);
+        const keyByte = kMatch ? parseInt(kMatch[1], 10) : 37;
+        const decodedStrings = [];
+
+        const cMatch = code.match(/local _C=\{([\s\S]*?)\}\s*local _K=/);
+        if (cMatch) {
+          const itemRe = /"((?:\\.|[^"\\])*)"/g;
+          let m;
+          let idx = 1;
+          while ((m = itemRe.exec(cMatch[1])) !== null) {
+            decodedStrings.push(`[${idx}] ${JSON.stringify(decodeDecimalEscaped(m[1], keyByte))}`);
+            idx++;
+          }
+        }
+
+        const noComments = code
+          .replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, "")
+          .replace(/--[^\n]*/g, "")
+          .replace(/\\(\d{1,3})/g, "A");
+
+        const noStrings = noComments
+          .replace(/"(?:\\.|[^"\n])*"/g, '""')
+          .replace(/'(?:\\.|[^'\n])*'/g, "''");
+
+        let blockDepth = 0;
+        const kwRegex = /\b(function|if|for|while|repeat|end|until)\b/g;
+        let kwMatch;
+        while ((kwMatch = kwRegex.exec(noStrings)) !== null) {
+          const kw = kwMatch[1];
+          if (kw === "function" || kw === "if" || kw === "for" || kw === "while" || kw === "repeat") {
+            blockDepth++;
+          } else {
+            blockDepth--;
+            if (blockDepth < 0) {
+              problems.push(`Kelebihan keyword "${kw}" (kedalaman blok negatif).`);
+              break;
+            }
+          }
+        }
+        if (blockDepth > 0) {
+          problems.push(`Terdapat ${blockDepth} blok terbuka yang belum ditutup ("end" atau "until").`);
+        }
+
+        let parenDepth = 0;
+        for (let i = 0; i < noStrings.length; i++) {
+          if (noStrings[i] === "(") parenDepth++;
+          else if (noStrings[i] === ")") {
+            parenDepth--;
+            if (parenDepth < 0) {
+              problems.push("Tanda ')' berlebih.");
+              break;
+            }
+          }
+        }
+        if (parenDepth !== 0) {
+          problems.push(`Tanda kurung (...) tidak seimbang (selisih: ${parenDepth}).`);
+        }
+
+        return { problems, decodedStrings };
+      }
+
+      function handleObfuscate() {
+        const src = ui.inputEditor.value || "";
+        if (!src.trim()) {
+          setStatus("warn", "Masukkan atau unggah script Roblox (.luau, .lua, .txt) terlebih dahulu.");
+          return;
+        }
+        try {
+          lastActionMode = "obfuscate";
+          const start = performance.now();
+          const res = obfuscateLuaLuau(src, {
+            banner: ui.optBanner ? ui.optBanner.checked : true,
+            encryptStrings: ui.optStrings.checked,
+            encryptNumbers: ui.optNumbers.checked,
+            renameLocals: ui.optLocals.checked,
+            wrapper: ui.optWrapper.checked
+          });
+          const ms = (performance.now() - start).toFixed(1);
+          ui.outputEditor.value = res.output;
+          ui.diagBox.style.display = "none";
+          refreshStats();
+          setStatus(
+            "ok",
+            `Selesai dalam ${ms} ms • ${res.encryptedStrings} string terenkripsi • ${res.renamedLocals} variabel lokal di-rename • tersimpan untuk deobfuskasi kapan saja di browser ini.`
+          );
+        } catch (err) {
+          setStatus("err", "Gagal mengobfuskasi script: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function handleDeobfuscate() {
+        const src = ui.inputEditor.value || "";
+        if (!src.trim()) {
+          setStatus("warn", "Masukkan atau unggah script hasil obfuscator website ini di editor kiri terlebih dahulu.");
+          return;
+        }
+        try {
+          lastActionMode = "deobfuscate";
+          const start = performance.now();
+          const res = deobfuscateLuaLuau(src, {
+            restoreLocals: ui.optRestoreLocals ? ui.optRestoreLocals.checked : false
+          });
+          const ms = (performance.now() - start).toFixed(1);
+          ui.outputEditor.value = res.output;
+          ui.diagBox.style.display = "none";
+          refreshStats();
+          const modeInfo = res.exactOriginal
+            ? "Script asli penuh dipulihkan"
+            : `String terdekode: ${res.decodedStrings} • Angka disederhanakan: ${res.simplifiedNumbers}`;
+          setStatus(
+            "ok",
+            `Deobfuskasi selesai dalam ${ms} ms • ${modeInfo}.`
+          );
+        } catch (err) {
+          ui.outputEditor.value = "";
+          refreshStats();
+          setStatus("err", "Gagal mendeobfuskasi script: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function handleCheck() {
+        const out = ui.outputEditor.value || "";
+        if (!out.trim()) {
+          setStatus("warn", "Belum ada hasil untuk diperiksa.");
+          return;
+        }
+        const { problems, decodedStrings } = checkSyntaxAndStrings(out);
+        ui.diagBox.style.display = "block";
+
+        if (problems.length === 0) {
+          const preview = decodedStrings.slice(0, 25);
+          ui.diagBox.textContent =
+            `STATUS: VALID (0 masalah blok/kurung terdeteksi)\n` +
+            `String terdekode (${decodedStrings.length} item unik di _C):\n` +
+            (preview.length ? preview.join("\n") : "(Tidak ada string terenkripsi pada tabel _C)");
+          setStatus("ok", "Pemeriksaan sintaks dan string berhasil.");
+        } else {
+          ui.diagBox.textContent =
+            "TEMUAN:\n" +
+            problems.join("\n") +
+            (decodedStrings.length ? "\n\nString terdekode:\n" + decodedStrings.slice(0, 15).join("\n") : "");
+          setStatus("warn", "Ditemukan catatan pada struktur sintaks.");
+        }
+      }
+
+      async function handleFileSelect(file) {
+        if (!file) return;
+        try {
+          const fileName = file.name || "RobloxScript";
+          const lower = fileName.toLowerCase();
+          baseFileName = fileName.replace(/(_Obfuscator|_Deobfuscator|_output)+$/i, "").replace(/(\.(lua|luau|txt))+$/gi, "").replace(/(_Obfuscator|_Deobfuscator|_output)+$/i, "") || "RobloxScript";
+
+          if (lower.endsWith(".lua")) {
+            ui.optExt.value = ".lua";
+          } else if (lower.endsWith(".luau")) {
+            ui.optExt.value = ".luau";
+          } else if (lower.endsWith(".txt")) {
+            ui.optExt.value = ".txt";
+          }
+
+          const textContent = typeof file.text === "function"
+            ? await file.text()
+            : await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(reader.error || new Error("Gagal membaca file"));
+                reader.readAsText(file);
+              });
+
+          ui.inputEditor.value = textContent;
+          ui.fileBadge.textContent = `${fileName} (${(file.size / 1024).toFixed(1)} kB)`;
+          refreshStats();
+          setStatus("ok", `File "${fileName}" berhasil dimuat.`);
+        } catch (err) {
+          setStatus("err", "Gagal memuat file: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      ui.fileInput.addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        handleFileSelect(file);
+        ev.target.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        ui.inputCard.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          ui.inputCard.classList.add("drag-over");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        ui.inputCard.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          ui.inputCard.classList.remove("drag-over");
+        });
+      });
+
+      ui.inputCard.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFileSelect(file);
+      });
+
+      ui.clearBtn.addEventListener("click", () => {
+        ui.inputEditor.value = "";
+        ui.outputEditor.value = "";
+        ui.diagBox.style.display = "none";
+        ui.fileBadge.textContent = "Belum ada file diunggah";
+        baseFileName = "RobloxScript";
+        refreshStats();
+        setStatus("", "Editor dan hasil telah dibersihkan.");
+      });
+
+      ui.obfBtn.addEventListener("click", handleObfuscate);
+      ui.deobfBtn.addEventListener("click", handleDeobfuscate);
+      ui.checkBtn.addEventListener("click", handleCheck);
+
+      ui.copyBtn.addEventListener("click", async () => {
+        const val = ui.outputEditor.value || "";
+        if (!val) {
+          setStatus("warn", "Tidak ada hasil untuk disalin.");
+          return;
+        }
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(val);
+            setStatus("ok", "Hasil berhasil disalin ke clipboard.");
+            return;
+          }
+        } catch (_) {
+          // Fallback to execCommand
+        }
+        ui.outputEditor.focus();
+        ui.outputEditor.select();
+        document.execCommand("copy");
+        setStatus("ok", "Hasil berhasil disalin.");
+      });
+
+      ui.downloadBtn.addEventListener("click", () => {
+        const val = ui.outputEditor.value || "";
+        if (!val) {
+          setStatus("warn", "Tidak ada hasil untuk diunduh.");
+          return;
+        }
+        const ext = ui.optExt.value || ".luau";
+        const suffix = lastActionMode === "deobfuscate" ? "_Deobfuscator" : "_Obfuscator";
+        const cleanBase = baseFileName.replace(/(_Obfuscator|_Deobfuscator|_output)+$/i, "") || "RobloxScript";
+        const fileName = `${cleanBase}${suffix}${ext}`;
+        const blob = new Blob([val], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = fileName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus("ok", `File "${fileName}" berhasil diunduh.`);
+      });
+
+      ui.inputEditor.addEventListener("input", refreshStats);
+      refreshStats();
+    })();
+  </script>
+</body>
+</html>
