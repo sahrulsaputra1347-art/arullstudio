@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARULL STUDIO - Obfuscator & Deobfuscator</title>
+  <title>Obfuscator & Deobfuscator</title>
   <style>
     :root {
       --bg-app: #070b14;
@@ -487,7 +487,7 @@
     <section class="card">
       <div class="hero-title">
         <span>ARULL STUDIO - Obfuscator &amp; Deobfuscator</span>
-        <span class="badge-exclusive">ARULL VM WRAPPER</span>
+        <span class="badge-exclusive">ARULL STUDIO</span>
       </div>
       <p class="hero-desc">
         Obfuscator Luau / Lua Roblox dengan banner ASCII ARULL STUDIO, tabel konstanta desimal <code>_C</code>, kunci <code>_K</code>, cache <code>_M</code>, dan decoder <code>_D</code>.
@@ -497,16 +497,15 @@
       <div class="hero-buttons">
         <div class="btn-row">
           <label class="file-label">
-            <span>Upload File (.lua / .txt)</span>
+            <span>Upload File</span>
             <input type="file" id="fileInput" accept=".lua,.luau,.txt" />
           </label>
-          <button type="button" class="btn btn-secondary" id="btnPaste">Tempel Clipboard</button>
           <button type="button" class="btn btn-secondary" id="btnClear">Bersihkan Semua</button>
         </div>
 
         <div class="btn-row">
-          <button type="button" class="btn btn-obf" id="btnObfuscate">Obfuscate Script</button>
-          <button type="button" class="btn btn-deobf" id="btnDeobfuscate">Deobfuscate Script</button>
+          <button type="button" class="btn btn-obf" id="btnObfuscate">Obfuscator</button>
+          <button type="button" class="btn btn-deobf" id="btnDeobfuscate">Deobfuscator</button>
         </div>
       </div>
     </section>
@@ -608,7 +607,7 @@
             id="inputCode"
             class="code-area"
             spellcheck="false"
-            placeholder="-- Tempel script Luau asli untuk di-obfuscate,&#10;-- atau tempel hasil obfuscate dari ARULL STUDIO untuk di-deobfuscate..."
+            placeholder=""
           ></textarea>
           <div class="editor-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="btnSample">Isi Contoh Script</button>
@@ -617,15 +616,15 @@
 
         <div class="editor-box">
           <div class="editor-header">
-            <span class="editor-label">Hasil Output</span>
-            <span class="editor-meta" id="outputMeta">0 baris | 0 karakter</span>
+            <span class="editor-label">Hasil Obfuscator/Deobfuscator</span>
+            <span class="editor-meta" id="outputMeta"></span>
           </div>
           <textarea
             id="outputCode"
             class="code-area"
             spellcheck="false"
             readonly
-            placeholder="Hasil obfuscate atau deobfuscate akan muncul di sini..."
+            placeholder=""
           ></textarea>
           <div class="editor-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="btnCopy">Salin Hasil</button>
@@ -645,7 +644,7 @@
     </section>
 
     <div class="footer-note">
-      ARULL STUDIO &bull; Deobfuscator hanya memproses hasil obfuscate resmi dari website ini.
+      ARULL STUDIO &bull; Deobfuscator hanya memproses hasil obfuscate resmi dari situs website ini.
     </div>
   </div>
 
@@ -1292,7 +1291,7 @@
       document.getElementById("btnSample").addEventListener("click", () => {
         uploadedBaseName = "ContohScript";
         inputEl.value = [
-          "-- Contoh Script Roblox Luau (ARULL STUDIO)",
+          "-- Contoh Script Roblox ( ARULL STUDIO )",
           'local RunService = game:GetService("RunService")',
           'if RunService:IsClient() then',
           '    local allowed = false',
